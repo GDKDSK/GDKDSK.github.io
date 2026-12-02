@@ -1062,3 +1062,10 @@ html[data-theme="light"] .editor-toolbar button:hover { background: rgba(15, 23,
   .editor-preview { max-height: 260px; }
 }
 .editor-preview.reader-body { margin-top: 0; font-size: 14px; }
+@media (max-width: 560px) {
+  .gh-row { flex-wrap: wrap; }
+  .gh-info { flex: 1 1 100%; order: 3; }
+  .gh-row .btn { order: 2; }
+  .gh-dot { order: 1; }
+  .editor #postBody { min-height: 240px; }
+}
