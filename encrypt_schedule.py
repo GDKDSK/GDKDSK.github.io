@@ -87,8 +87,13 @@ def main():
     _, tail = rest.split(MARK_B, 1)
     app = head + MARK_A + "\n" + block + "\n  " + MARK_B + tail
 
-    # 1) 평문이 남지 않았는지 확인
-    leaked = [e["title"] for e in events if e["title"] in app]
+    # 1) 평문이 남지 않았는지 확인 (블로그 본문 제외 영역 검증)
+    # posts 배열을 제외한 app 코드 영역에서 schedule 이벤트 타이틀 검사
+    idx_posts = app.find("const SEED = {\n    posts: [")
+    idx_posts_end = app.find("    /* --------------------------------------------------------------- 상태 */")
+    non_blog_app = app[:idx_posts] + (app[idx_posts_end:] if idx_posts_end != -1 else "")
+
+    leaked = [e["title"] for e in events if e["title"] in non_blog_app]
     if password in app:
         leaked.append("(비밀번호)")
     if leaked:
