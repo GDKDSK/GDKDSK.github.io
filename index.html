@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="ko" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>개돌킹의 공간 · 캠핑 · 자전거 · 여행 · 일상 · 리뷰</title>
+  <meta name="description" content="개돌킹의 공간 — 1,300km 랜도너스, 캠핑, 여행, 일상과 리뷰를 기록하는 개인 홈페이지." />
+  <meta name="theme-color" content="#0a0e13" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>🚴</text></svg>" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip" href="#top">본문으로 건너뛰기</a>
+
+  <header class="topbar">
+    <div class="wrap topbar-in">
+      <a class="brand" href="#top">
+        <span class="brand-mark" aria-hidden="true">🚴</span>
+        <span class="brand-text">
+          <strong>개돌킹의 공간</strong>
+          <small>캠핑 · 자전거 · 여행 · 일상 · 리뷰</small>
+        </span>
+      </a>
+
+      <nav class="nav" aria-label="주요 섹션">
+        <a href="#schedule">일정</a>
+        <a href="#blog">블로그</a>
+        <a href="#records">기록</a>
+      </nav>
+
+      <div class="tools">
+        <label class="switch switch-sm" title="관리자 모드 — 글쓰기와 일정 편집을 켭니다 (이 브라우저에만 적용)">
+          <input type="checkbox" id="adminToggle" />
+          <span class="track" aria-hidden="true"></span>
+          <span class="switch-label">관리자</span>
+        </label>
+        <button class="icon-btn" id="themeToggle" aria-label="다크·라이트 모드 전환" title="다크·라이트 모드 전환">
+          <span id="themeIcon" aria-hidden="true">☀️</span>
+        </button>
+        <div class="data-menu">
+          <button class="icon-btn" id="dataBtn" aria-label="데이터 내보내기·불러오기" aria-expanded="false" title="데이터">⋯</button>
+          <div class="popover" id="dataPop" hidden>
+            <button type="button" id="exportBtn">JSON 내보내기</button>
+            <button type="button" id="importBtn">JSON 불러오기</button>
+            <input type="file" id="importFile" accept="application/json,.json" hidden />
+            <p class="popover-note">데이터는 이 브라우저에만 저장됩니다.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero wrap">
+      <div class="hero-copy">
+        <p class="eyebrow">RANDONNEUR · CAMPING · REVIEW</p>
+        <h1>개돌킹의 <span class="grad">공간</span></h1>
+        <p class="lead">
+          자전거로 1,300km를 달리고, 텐트를 세우고, 그날의 이야기를 남깁니다. 의식의 흐름대로 써 내려가는 기록 저장소.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="https://m.blog.naver.com/gaegurijump" target="_blank" rel="noopener">네이버 블로그 ↗</a>
+          <a class="btn btn-ghost" href="#schedule">일정 보기</a>
+          <button class="btn btn-ghost admin-only" id="heroWrite" type="button">+ 새 글</button>
+        </div>
+        <ul class="hero-tags">
+          <li>당비비 3교대</li>
+          <li>랜도너스 · 그란폰도</li>
+          <li>Zwift · KICKR CORE</li>
+          <li>주 양육자</li>
+        </ul>
+      </div>
+
+      <aside class="today-card" aria-label="오늘 요약">
+        <div class="today-top">
+          <div>
+            <p class="muted">오늘</p>
+            <p class="today-date" id="todayDate">—</p>
+          </div>
+          <span class="shift-pill" id="todayShift">—</span>
+        </div>
+        <div class="today-rows">
+          <div class="today-row"><span>오늘 일정</span><strong id="todayCount">—</strong></div>
+          <div class="today-row"><span>다음 일정</span><strong id="nextEvent">—</strong></div>
+          <div class="today-row"><span>최장 완주</span><strong>1,300 km</strong></div>
+        </div>
+        <div class="cycle-strip" id="cycleStrip" aria-label="당비비 6일 흐름"></div>
+      </aside>
+    </section>
+
+    <section class="stats wrap" aria-label="요약 지표">
+      <div class="stat"><span class="stat-k">1,300<span class="unit">km</span></span><span class="stat-l">최장 완주 · 2025 1300 LRM</span></div>
+      <div class="stat"><span class="stat-k">7<span class="unit">회</span></span><span class="stat-l">랜도너스 · 그란폰도 기록</span></div>
+      <div class="stat"><span class="stat-k">317<span class="unit">W</span></span><span class="stat-l">목표 FTP · 2025 여름 최고</span></div>
+      <div class="stat"><span class="stat-k">3<span class="unit">일</span></span><span class="stat-l">당비비 근무 주기</span></div>
+    </section>
+
+    <div class="layout wrap">
+      <div class="col-main">
+        <section class="card" id="schedule">
+          <div class="card-head">
+            <div>
+              <h2>일정</h2>
+              <p class="muted" id="calSummary">🔒 가족 전용</p>
+            </div>
+            <div class="cal-controls" id="calControls" hidden>
+              <div class="seg" role="group" aria-label="보기 방식">
+                <button class="seg-btn is-active" data-view="month" aria-pressed="true">월간</button>
+                <button class="seg-btn" data-view="week" aria-pressed="false">주간</button>
+              </div>
+              <div class="cal-nav">
+                <button class="icon-btn" id="calPrev" aria-label="이전 달">‹</button>
+                <button class="btn btn-ghost btn-sm" id="calToday" type="button">오늘</button>
+                <button class="icon-btn" id="calNext" aria-label="다음 달">›</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="cal-lock" id="calLockPanel">
+            <div class="lock-badge" aria-hidden="true">🔒</div>
+            <h3>가족 전용 일정</h3>
+            <p class="lock-sub">비밀번호를 입력하면 이 기기에서 일정이 열립니다.</p>
+            <form class="unlock-form" id="unlockForm" autocomplete="off">
+              <label class="sr-only" for="calPw">가족 비밀번호</label>
+              <input type="password" id="calPw" name="cal-pw" placeholder="가족 비밀번호" autocomplete="current-password" inputmode="text" required />
+              <label class="remember"><input type="checkbox" id="calRemember" /> 이 기기에서 기억하기</label>
+              <button class="btn btn-primary" type="submit" id="unlockBtn">열기</button>
+              <p class="unlock-err" id="unlockErr" role="alert"></p>
+            </form>
+          </div>
+
+          <div class="cal-bar" id="calBar" hidden>
+            <p class="month-label" id="monthLabel">—</p>
+            <div class="cal-toggles">
+              <label class="switch switch-sm"><input type="checkbox" id="toggleShifts" checked /><span class="track" aria-hidden="true"></span><span class="switch-label">당비비</span></label>
+              <label class="switch switch-sm"><input type="checkbox" id="togglePrivate" /><span class="track" aria-hidden="true"></span><span class="switch-label">개인 일정</span></label>
+              <button class="btn btn-ghost btn-sm" id="calLock" type="button">잠그기</button>
+            </div>
+          </div>
+
+          <div class="legend" id="calLegend" aria-hidden="true" hidden>
+            <span class="lg work">근무</span>
+            <span class="lg etc">일반</span>
+            <span class="lg fam">개인·가족</span>
+            <span class="lg priv">🔒 잠금</span>
+            <span class="lg duty">당직</span>
+            <span class="lg off">비번</span>
+          </div>
+
+          <div id="calGrid" class="cal-grid" hidden></div>
+          <p class="cal-note" id="calNote" hidden>일정은 가족 비밀번호로 암호화되어 있습니다. ‘개인 일정’을 켜면 이 브라우저에서만 개인 항목 제목이 보입니다.</p>
+        </section>
+
+        <section class="card" id="blog">
+          <div class="card-head">
+            <div>
+              <h2>블로그</h2>
+              <p class="muted">네이버 블로그의 기록과 새로 쓴 글</p>
+            </div>
+            <button class="btn btn-primary btn-sm admin-only" id="openEditor" type="button">+ 글쓰기</button>
+          </div>
+
+          <div class="filters" id="catFilters" role="group" aria-label="카테고리 필터"></div>
+
+          <div class="search">
+            <span class="search-ico" aria-hidden="true">⌕</span>
+            <input type="search" id="searchInput" placeholder="제목 · 태그 · 내용 검색" aria-label="블로그 검색" />
+          </div>
+
+          <div id="postGrid" class="post-grid"></div>
+        </section>
+      </div>
+
+      <aside class="col-side">
+        <section class="card side-card" id="records">
+          <h3>다가오는 일정</h3>
+          <ul class="up-list" id="upcomingList"></ul>
+        </section>
+
+        <section class="card side-card">
+          <h3>당비비 근무</h3>
+          <div class="shift-now">
+            <span class="shift-pill" id="sideShift">—</span>
+            <p id="sideShiftText">—</p>
+          </div>
+          <div class="cycle-strip" id="sideCycle"></div>
+          <p class="hint">당직 → 비번 → 비번, 3일 주기</p>
+        </section>
+
+        <section class="card side-card">
+          <h3>목표 트래커</h3>
+          <div class="tracker">
+            <div class="tracker-row"><span>FTP</span><strong><span id="ftpNow">270</span>W <em>/ 317W</em></strong></div>
+            <div class="bar"><span class="bar-fill" id="ftpBar" style="width:0%"></span></div>
+            <p class="hint">2025년 여름 317W → 2026년 11월 추정 270W</p>
+          </div>
+          <div class="tracker">
+            <div class="tracker-row"><span>체중</span><strong><span id="weightNow">—</span> kg <em>/ <span id="weightGoal">—</span></em></strong></div>
+            <div class="bar"><span class="bar-fill alt" id="weightBar" style="width:0%"></span></div>
+            <p class="hint" id="weightHint">현재·목표 체중을 입력하면 진행률이 표시됩니다.</p>
+          </div>
+          <div class="tracker-edit admin-only">
+            <label>현재 FTP(W) <input type="number" id="ftpInput" min="50" max="600" step="1" /></label>
+            <label>현재 체중(kg) <input type="number" id="weightInput" min="30" max="200" step="0.1" /></label>
+            <label>목표 체중(kg) <input type="number" id="weightGoalInput" min="30" max="200" step="0.1" /></label>
+            <button class="btn btn-sm btn-ghost" id="saveTrackers" type="button">저장</button>
+          </div>
+        </section>
+
+        <section class="card side-card">
+          <h3>완주 기록</h3>
+          <ul class="record-list">
+            <li><span>2025.05 · 1300 LRM</span><strong>1,300 km</strong></li>
+            <li><span>2025.06 · 대전 브레베 600</span><strong>603.97 km</strong></li>
+            <li><span>2025.05 · 천안 브레베 400</span><strong>400 km · 획고 2,634 m</strong></li>
+            <li><span>2025.03 · 천안 브레베 300</span><strong>300 km</strong></li>
+            <li><span>2024.10 · SBS 1000</span><strong>1,000 km · 75시간</strong></li>
+          </ul>
+        </section>
+
+        <section class="card side-card">
+          <h3>링크</h3>
+          <div class="link-list">
+            <a href="https://m.blog.naver.com/gaegurijump" target="_blank" rel="noopener">네이버 블로그 <span aria-hidden="true">↗</span></a>
+            <a href="https://rss.blog.naver.com/gaegurijump.xml" target="_blank" rel="noopener">블로그 RSS <span aria-hidden="true">↗</span></a>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="footer wrap">
+    <p>© 2026 개돌킹의 공간 · 캠핑 · 자전거 · 여행 · 일상 · 리뷰</p>
+    <p class="hint">관리자 모드는 이 브라우저에서만 켜지는 데모입니다(서버 인증 없음). 글은 localStorage에 저장되고, 일정은 암호문만 내려받아 비밀번호로 열립니다.</p>
+  </footer>
+
+  <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+  <aside class="drawer" id="dayDrawer" aria-hidden="true" aria-label="날짜별 일정">
+    <div class="drawer-head">
+      <div>
+        <p class="eyebrow" id="drawerEyebrow">일정</p>
+        <h3 id="drawerDate">—</h3>
+        <p class="muted" id="drawerShift">—</p>
+      </div>
+      <button class="icon-btn" id="drawerClose" aria-label="닫기" type="button">✕</button>
+    </div>
+    <div class="drawer-body">
+      <ul class="ev-list" id="drawerList"></ul>
+      <form class="ev-form admin-only" id="evForm">
+        <p class="form-title">일정 추가</p>
+        <label>제목 <input id="evTitle" required maxlength="60" placeholder="예: 한강 라이딩" /></label>
+        <div class="form-grid">
+          <label>시간 <input type="time" id="evTime" /></label>
+          <label>유형
+            <select id="evType">
+              <option value="etc">일반</option>
+              <option value="work">근무</option>
+              <option value="family">가족</option>
+              <option value="ride">라이딩</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-grid">
+          <label>공개 범위
+            <select id="evVis">
+              <option value="public">공개</option>
+              <option value="private">개인(잠금)</option>
+            </select>
+          </label>
+          <label>종료일(선택) <input type="date" id="evEnd" /></label>
+        </div>
+        <button class="btn btn-primary btn-sm" type="submit">추가</button>
+        <p class="hint">추가는 이번 방문에만 적용됩니다. 일정은 암호화된 원본으로 배포됩니다.</p>
+      </form>
+      <p class="hint drawer-note admin-hide">관리자 모드를 켜면 이 날짜에 일정을 추가하거나 삭제할 수 있습니다.</p>
+    </div>
+  </aside>
+
+  <div class="modal" id="readerModal" aria-hidden="true">
+    <div class="modal-backdrop" data-close></div>
+    <article class="modal-card reader" role="dialog" aria-modal="true" aria-labelledby="readerTitle">
+      <header class="reader-head">
+        <span class="chip" id="readerCat">—</span>
+        <button class="icon-btn" data-close aria-label="닫기" type="button">✕</button>
+      </header>
+      <h2 id="readerTitle">—</h2>
+      <p class="reader-meta" id="readerMeta"></p>
+      <div class="reader-body" id="readerBody"></div>
+      <footer class="reader-foot" id="readerFoot"></footer>
+    </article>
+  </div>
+
+  <div class="modal" id="editorModal" aria-hidden="true">
+    <div class="modal-backdrop" data-close></div>
+    <form class="modal-card editor" id="editorForm" role="dialog" aria-modal="true" aria-labelledby="editorTitle">
+      <header class="editor-head">
+        <h2 id="editorTitle">새 글 쓰기</h2>
+        <button class="icon-btn" type="button" data-close aria-label="닫기">✕</button>
+      </header>
+      <label>제목 <input id="postTitle" required maxlength="120" placeholder="오늘의 라이딩" /></label>
+      <div class="form-grid">
+        <label>카테고리 <select id="postCat"></select></label>
+        <label>태그 <input id="postTags" placeholder="콤마로 구분: 자전거, 주말" /></label>
+      </div>
+      <label>본문 <textarea id="postBody" rows="9" placeholder="# 소제목&#10;마크다운 문법을 쓸 수 있습니다. **강조**, - 목록, [링크](https://...)"></textarea></label>
+      <p class="editor-note">저장한 글은 이 브라우저(localStorage)에 보관됩니다. 오른쪽 위 ⋯ 메뉴에서 JSON으로 내보내 두면 안전합니다.</p>
+      <div class="editor-actions">
+        <button type="button" class="btn btn-ghost" data-close>취소</button>
+        <button class="btn btn-primary" type="submit">저장</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
