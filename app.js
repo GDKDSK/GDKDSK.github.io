@@ -17,6 +17,14 @@
   const TYPE_LABEL = { work: '근무', family: '가족', ride: '라이딩', etc: '일반' };
   const LOCK = "<svg class=\"ico-lock\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" aria-hidden=\"true\"><rect x=\"4.5\" y=\"10.5\" width=\"15\" height=\"10\" rx=\"2.4\"/><path d=\"M8 10.5V7.6a4 4 0 0 1 8 0v2.9\"/></svg>";
 
+  /* GitHub 직접 발행 설정. 토큰은 코드에 넣지 않고 이 브라우저의 localStorage에만 둡니다. */
+  const GH = {
+    owner: 'GDKDSK', repo: 'GDKDSK.github.io', branch: 'main',
+    api: 'https://api.github.com',
+    rawBase: 'https://raw.githubusercontent.com',
+    tokenKey: 'gaedolking.gh.token.v1'
+  };
+
   /* ---------------------------------------------------------- 초기 데이터 */
   /* 일정은 통째로 암호화되어 SCHEDULE_PAYLOAD에만 들어 있습니다(평문 없음).
      encrypt_schedule.py가 아래 두 표식 사이를 다시 씁니다. */
@@ -36,6 +44,7 @@
 
   const SEED_VERSION = '2026-12-02-r4';   // 네이버 블로그 전체 글 동기화 시점
   const SEED = {
+    /* ==== POSTS_START (사이트 편집기: 이 표식 사이의 글 목록만 다시 씁니다) ==== */
     posts: [
       {"id": "gdk20261202racknerd", "cat": "IT/공부", "catRaw": "VPS / 갈라노드", "date": "2026-12-02", "title": "2026년 최신판 · RackNerd VPS로 초저가 갈라노드 돌리기 (연 $35.99~$47.98 가입·설치 총정리)", "tags": ["RackNerd", "렉너드", "갈라노드", "파운더스노드", "VPS", "우분투", "서버비절감"], "excerpt": "비싼 AWS·Vultr 대신 연 $35.99~$47.98 초저가 RackNerd VPS로 갈라노드를 1년 내내 돌리는 2026년 최신 가입 방법부터 Ubuntu 24.04·SSH 접속·갈라노드 설치/업데이트 명령어까지 단계별 스크린샷과 함께 총정리했습니다.", "body": "# 💡 매달 비싼 AWS·Vultr 서버비, 1년에 5만원대로 줄이는 법!\n\n> 💡 혹시 갈라(GALA) 파운더스 노드를 돌리고 있는데, 매달 수만 원씩 빠져나가는 AWS나 Vultr 서버 비용 때문에 고민이신가요?\n> 지금 바로 **랙너드(RackNerd) 특가 VPS**로 갈아타시면 다른 곳 1달 요금 수준으로 **1년 내내** 쾌적하게 돌릴 수 있습니다!\n\n예전에 올렸던 글을 **2026년 12월 최신 기준**으로 싹 업그레이드했습니다.\n작년에 잠깐 사라졌던 4GB 플랜이 올해 다시 돌아왔고, 2GB 초저가 특가($35.99)부터 4GB 블랙프라이데이 특가($47.98)까지 선택지가 훨씬 좋아졌습니다.\n\n---\n\n## 📊 서버 사양 및 연간 유지비 비교 (2026년 기준)\n\n![2026년 기준 Gala Node VPS 비용 및 사양 비교](assets/racknerd-gala/step0-cost-comparison.png)\n\n- **핵심 포인트**: AWS·Vultr 같은 일반 월정액 클라우드 대비 **연간 유지비를 약 85% 이상 절감**할 수 있습니다.\n- **2GB($35.99/년) vs 4GB($47.98~$59.99/년)**: 갈라 공식 권장 최소 사양은 RAM 4GB입니다. 다만 현재 파운더스 노드 단독 구동 기준으로는 2GB 특가 상품에서도 중단 없이 잘 돌아가는 편이니, 여유 있게 4GB를 고르실지 초가성비 2GB를 고르실지 상황에 맞게 선택하시면 됩니다.\n- **평생 갱신가 유지**: RackNerd 특가(Specials) 상품은 1년 뒤 갱신할 때도 **처음 결제한 특가 금액 그대로** 연장됩니다.\n\n---\n\n## 📝 단계별 상세 가입 및 결제 방법\n\n아래 순서와 화면 캡처를 보면서 그대로 따라 하시면 5분 만에 서버 개설이 끝납니다.\n\n### 1단계. 랙너드(RackNerd) 특가 페이지 접속\n\n아래 개돌킹 전용 링크로 접속한 뒤, 화면 상단 핑크색 배너에 있는 **\"REVEAL DEALS >\"** 버튼을 눌러 특가 페이지로 이동합니다.\n\n👉 [랙너드(RackNerd) 특가 페이지 바로가기](https://my.racknerd.com/aff.php?aff=11283)\n\n![1단계: 상단 배너의 REVEAL DEALS > 버튼을 눌러 특가 페이지로 진입](assets/racknerd-gala/step1-reveal-deals.png)\n\n### 2단계. 원하는 KVM VPS 플랜 선택하기\n\n아래로 스크롤하면 여러 특가 플랜이 나옵니다.\n\n- **가성비 실속형**: `2 GB KVM VPS` (**$35.99/년** · 2 vCPU / 2GB RAM / 35GB SSD / 월 5TB)\n- **갈라 공식 사양 충족형**: `4 GB KVM VPS` (**$59.99/년**, 블랙프라이데이 페이지에서는 **$47.98/년** · 60GB SSD)\n\n원하는 플랜 아래의 **\"Order now\"** 버튼을 클릭합니다.\n\n![2단계: 2 GB ($35.99/yr) 또는 4 GB ($59.99/yr) 플랜에서 Order now 클릭](assets/racknerd-gala/step2-select-plan.png)\n\n### 3단계. OS(우분투) 선택 및 주문 설정\n\n옵션 화면에서 다른 건 건드릴 필요 없고 **Operating System**만 확인해 주세요!\n\n- **Ubuntu 24.04 64 Bit** (또는 **Ubuntu 22.04 64 Bit**) 선택\n*(예전에 쓰던 Ubuntu 20.04는 공식 지원이 종료되었으므로 22.04 이상을 선택하시는 게 좋습니다.)*\n\n\n오른쪽 Order Summary에서 연간 금액을 확인한 뒤 **\"Continue →\"** 버튼을 눌러줍니다.\n\n![3단계: Operating System을 Ubuntu 24.04 또는 22.04로 확인 후 Continue 클릭](assets/racknerd-gala/step3-configure-os.png)\n\n### 4단계. 장바구니 확인 후 체크아웃(Checkout)\n\nApply Promo Code 란은 비워둡니다. (이미 초특가 프로모션이 적용되어 있어 중복 할인이 안 됩니다.)\n최종 금액을 확인하고 초록색 **\"Checkout →\"** 버튼을 클릭합니다.\n\n![4단계: 장바구니 요약 확인 후 초록색 Checkout 버튼 클릭](assets/racknerd-gala/step4-cart-review.png)\n\n### 5단계. 결제 정보 입력 및 주문 완료\n\n구매자 정보(영문 이름, 이메일, 전화번호), 청구 주소(영문 주소), 계정 비밀번호를 입력합니다.\n\n- **Tip**: 크롬 브라우저 우클릭 → `한국어로 번역`을 켜면 훨씬 편하고, 주소는 네이버 `영문주소 변환기`를 쓰시면 됩니다.\n- 결제 수단에서 **Credit Card(신용카드)** 또는 **PayPal**을 선택하고, 하단 약관 동의(`I have read and agree to the Terms of Service`) 체크 후 **\"Complete Order →\"**를 누르면 결제 끝!\n\n![5단계: 개인정보·영문주소·결제수단 입력 후 Complete Order 완료](assets/racknerd-gala/step5-checkout-form.png)\n\n---\n\n## 🛠️ 가입 직후 서버 접속 & 갈라노드(Gala Node) 설치 총정리\n\n> 📖 **갈라 공식 리눅스 노드 설치 가이드**: [Install the Gala Node Software on Ubuntu Linux (공식)](https://support.gala.com/hc/en-us/articles/22440803846171-Install-the-Gala-Node-Software-on-Ubuntu-Linux)\n\n결제가 끝나고 몇 분 기다리면 가입한 이메일로 **`Your KVM VPS Information`** 메일이 도착합니다.\n메일 안에 적힌 **서버 IP 주소**와 **root 비밀번호**를 확인해 주세요.\n\n### 1. SSH 터미널로 서버 접속하기\n\n- **Windows 10/11 기본 터미널(PowerShell/CMD) 또는 Mac 터미널**: 별도 프로그램 설치 없이 바로 아래 명령어를 치면 됩니다.\n\n```bash\nssh root@메일로받은서버IP\n```\n\n- **PuTTY 사용 시**: [PuTTY 다운로드](https://putty.softonic.kr/) 후 IP 입력 → Open → ID에 `root` 입력 → 비밀번호 복사 후 **검은 화면에서 마우스 우클릭**으로 붙여넣기 후 엔터! (입력 중 화면에 글자가 안 보이는 게 정상입니다.)\n\n### 2. 갈라노드 최신 설치 명령어 (한 줄씩 복사·붙여넣기)\n\n![SSH 터미널에서 갈라노드 설치 및 실행 과정 예시](assets/racknerd-gala/step6-terminal-commands.png)\n\n**① 패키지 최신화**\n\n```bash\nsudo NEEDRESTARTMODE=a apt update && sudo apt upgrade -y\n```\n\n**② Docker 설치 및 자동 실행 활성화**\n\n```bash\nsudo apt install docker.io -y\nsudo systemctl enable --now docker\n```\n\n**③ 갈라노드 최신 리눅스 파일 다운로드 및 압축 해제**\n\n```bash\nsudo wget --trust-server-names https://links.gala.com/DownloadLinuxNode\nsudo tar xzvf gala-node-v3*.tar.gz\n```\n\n*(팁: `sudo tar xzvf gala-node-v3`까지만 치고 `Tab` 키를 누르면 버전명이 자동 완성됩니다!)*\n\n**④ 설치 스크립트 실행 (약관 동의 `Y` 입력)**\n\n```bash\nsudo gala-node/install.sh\n```\n\n**⑤ API 키 등록 및 워크로드(파운더스 노드 등) 추가**\n\n```bash\nsudo gala-node config api-key 본인API키입력\nsudo gala-node licenses\nsudo gala-node workload add founders\n```\n\n*(참고: `workload add` 단계에서 에러가 뜨면 **10초쯤 기다렸다가 `sudo gala-node licenses`를 한 번 더 입력**한 뒤 다시 시도하면 정상적으로 `added` 됩니다!)*\n\n**⑥ 노드 실행 및 상태 확인**\n\n```bash\nsudo gala-node start\nsudo gala-node status\n```\n\n*(선택) 대시보드에서 노드 이름을 구분하려면 `sudo gala-node rename 원하는이름` 입력!*\n\n---\n\n## 🌟 랙너드(RackNerd) 관리 꿀팁 & 유지보수\n\n- **전용 제어판 (ctrl 패널)**: 복잡한 AWS 콘솔과 달리 전원 제어, 재부팅, OS 재설치, 브라우저 비상 콘솔(VNC)까지 클릭 한 번으로 해결됩니다.\n- **최신 버전 한 줄 업데이트**: v3.1.10 이상부터는 지우고 다시 깔 필요 없이 아래 명령어 한 줄이면 최신 버전으로 자동 업데이트됩니다.\n\n```bash\nsudo gala-node update\n```\n\n- **1년 만기 재결제**: 만기 며칠 전 RackNerd에서 재결제 인보이스(Invoice) 메일이 옵니다. 메일 링크로 연장 결제만 해주시면 기존 서버 그대로 끊김 없이 계속 돌아갑니다.\n\n하다가 막히거나 에러 뜨는 부분 있으면 편하게 말씀해 주세요!", "source": "site"},
       {"id":"n223902268623","cat":"자전거/랜도너스","catRaw":"KR randonneurs","date":"2025-06-17","title":"2025 코리아 랜도너스 대전 브레베 600(6월14일) 후기","tags":["KR randonneurs","코리아","랜도너스","대전"],"excerpt":"슈랜을 향한 여정~~ 이제 600과 200이 남았다. 그 중 600은 대전 브레베로~~ 날짜는 점점 다가오는데 비가 쏟아내린다는 예보가... 우중라이딩을 매우매우 싫어하는 터라 정말 가기 싫었지만 7월에 복직도 하고 육아도 같이 해야하므로 시간이 정말로 없다. 그리고 하반기 600은 광부광 한개밖에 없어서 앞으로 어떻게 될지도 모르고…","body":"슈랜을 향한 여정~~ 이제 600과 200이 남았다.\n그 중 600은 대전 브레베로~~\n날짜는 점점 다가오는데 비가 쏟아내린다는 예보가...\n우중라이딩을 매우매우 싫어하는 터라 정말 가기 싫었지만 7월에 복직도 하고 육아도 같이 해야하므로 시간이 정말로 없다.\n그리고 하반기 600은 광부광 한개밖에 없어서 앞으로 어떻게 될지도 모르고 대전 600을 해야만 하는 상황.\n그리고 이번에도 마찬가지로 무계획으로 가려했지만 빡무님의 청송 모텔 무료 나눔글을 발견!!\n너무나도 좋은 숙소를 겟 할수 있었다.\n숙소에 늦게 도착한다고 전화까지 해주시고,, 다시한번 감사의 인사를~! 😀👍\n6/14~6/15 대전 600K 청송 모텔 무료 나눔합니다\n안녕하세요~~~ 울산 빡무입니다. 대전 600K 가려했으나 비로 빤스런 합니다. 악천후에도 불구하고 참석하시는 분들중에 357km 지점에 제가 예약한 모텔을 무료 나눔하고자 ...\ncafe.naver.com\n그래서 첫날에는 357km 지점 청송모텔까지 가기로 계획을~~!\n그리고 코스와 획고를 보아 하니 업힐코스인것 같았다.\n육중한 몸무게(84kg)때문에 업힐이 힘들지만, 페달만 안멈추면 어느 업힐이던 어떻게든 올라가지니 파이팅 해보기로!\n실 거리와 획고는 603.97km에 6117m 가 찍힌다.\n아래 사진들을 핸드폰에 저장해 놓고, 자전거 및 준비물 등 세팅하고, 무안에서 대전까지 운전해서 가야하기때문에 새벽 1시 알람을 켜놓고 10시반쯤 잠을....\n잠깐 눈감았다 뜨니 1시 10분에 알람이 울리고 있었고, 1시 30분쯤 대전으로 출발!\n비가 쏟아 부어서 천천히 운전해서 올라갔고, 대전 원신흥도서관 주차장에 도착하니 5시 45분쯤? 된것같았다.\n다행히 도착할때쯤 비예보는 오전에만 내리는걸로 바뀌었다는!!!\n피팅스타 도착해서 6시30분 출발한다고 말씀드리고 검차도 받고~ 달뺌님도 만나서 인사도 드리고~!\n초반 비를 맞으면서 자도의 거대한 물웅덩이를 거침없이 가르고~~ cp1 수리티재 까지 시원하게 도착~\n6.14.08:50 CP1 54km 수리티재 인증\n원래는 벨로토즈까지 해야하는데, 바뀐 비예보로 무거운 벨로토즈는 안하고 커프만 1회용 비닐장화 위에 했다.\n저렇게 했더니 물웅덩이 시원하게 밟아도 잘 버텨줬었음.\ncp1을 지나니 비가 그치고 그냥 시원함이 가득.\n백두대간 화령 비석도 지나가고~\n이번 업힐이 조금 껴있는 대전 600을 하면서 다시 느꼈다.\n이 육중한 몸으로 백두대간, sr, 어드벤쳐 할일이 앞으로 없을거라는걸.. ㅋㅋ\n생각이 잘 안나는데, 상주까지는 그냥 업다운 낙타등 느낌의 코스 였던것? 같다.\n6.14.11:07 CP2 114km 상주 뚜레쥬르 인증\n상주에서부터는 완전히 비가 그치고 땅도 말라가고~ 강렬한 태양을 구름이 가려줘서 시원하게 달렸던 것 같다.\n더운 여름에 오히려 우중라이딩이 괜찮을지도?\n낙동강 위를 가로지르는 시원하게 쭉 뻗은 다리도 건너가고~\n차가 잘 다니지 않는 풍경 좋은 옛길을 고스란히 전세내서 달리는 느낌~!\n이게 랜도의 수많은 매력 중 하나가 아닐까? 싶다.\n12시쯤 예천군 풍양면에 도착 하고나서부터 아마 타죽을것같은 불지옥 더위가 시작되었던 것 같다.\n팔토시를 끼려고 져지 등주머니를 뒤적이는데 없다. 분명히 챙긴것 같았었는데.. ㅋㅋ\n나중에 보니 차 조수석에 있더란,,\n뜨거운 햇빛과 그늘 한점없는 이름모를 업힐들에 땀을 쏟아내니, 끊임없이 갈증이 생긴다.\n편의점이 보일때마다 얼음컵에 음료수를 채워 꿀꺽꿀꺽~~\n강렬한 태양을 구름이 짧게 가리며 만들어준 그늘이 나올때마다 숨통이 트이지만 금새 사라지는 구름 그늘.\n뜨거운 날씨에 다리도 무겁고 힘도 안나고, 심박도 미쳐 날뛴다.\n이정도 습함과 더움이~~ 약간 말레이시아 느낌 나는것 같기도.\n안동에 도착하니 태양도 더 뜨거운것 같고 뭔가 더 더운것같은 느낌적인 느낌.\n동악골 업힐이 개인적으로 각이 쎄서(순간경사도 20%이상?) 정말 힘들었던 업힐이었다.\n업힐 당시 앞에 표지판을 동막골로 잘못 보고 무슨 웰컴투 동막골이야 뭐야 라고 봤다는..ㅋㅋ\n업힐 중간에 있었던 안동테마파크 cp 도착 인증~\n6.14.14:56 CP3 192km 안동농촌테마파크 인증\n그늘한점 없는 괴로운 땡볕 라이딩에 고통받는 중..\n그래도 경치는 참 좋다.\n비와서 그런지 공기도 맑은 느낌.\n안동에서부터 이름 모를 수많은 짧고 굵은 업힐들을 넘고 넘어 소천 cp 도착!\n6.14.18:19 CP4 258km 소천 GS25 인증\n소천 GS25에서 간단히 보급하고 화장실도 들르고, 체인 오일링도 좀 하고 하다보니 1시간쯤 쉰것 같다.\n가까워지는 울진군.. 왜 이렇게 거부감이 드는건지.. ㅋㅋ\n그래도 해가지니 날씨가 시원해지는 느낌이다.\n역시 여름에는 야라인가 싶을정도로 시원하기도 하고 컨디션도 좋고, 속도도 잘나오고 모든게 굿.\n6.14.20:28 CP5 294km 수하2리 인증\n영양군에서 영양좀 보충할까 했는데, 컨디션 좋고 속도도 잘나와서 시원하게 패스~~\n무정차로 cp4에서부터 청송까지 쭈욱 온것같다.\n6.14.22:44 CP6 357km 청송CU 인증\n저 멀리 보이는 오늘의 숙소~~\n빡무님이 양도해주신 백운장 모텔.\n네이버 지도\n백운장모텔\nnaver.me\n사장님도 친절하시고, 방컨디션도 너무 좋아서 개운히 푹 쉴수 있었다.\n숙소 양도해주신 빡무님께 다시한번 감사를!!\n개운하게 샤워하면서 오늘 입었던 옷 전부다 손빨래 해서 선풍기 앞에 널어놓고, 편의점에서 사온 황도 흡입하고 23시 30분쯤? 침대 들어가서 딥슬립~~~기절~\n둘째날\n6월 15일 일요일\n5시간정도 자고, 4시 40분쯤 일어나서 빨래 상태부터 확인했는데, 선풍기가 좋긴 하다. 아주 바짝 말라있었던 빕숏과 옷들.\n바로 옷 챙겨 입고, 준비해서 5시쯤 라이딩 시작.\n청송 안녕~\n장거리 라이딩을 하면 항상 둘째날 컨디션이 안좋다.\n천천히 슬렁슬렁 가다가 버스정거장에서 사놨던 보급식을 먹는데 달뺌님이 지나가신다.\n서둘러 먹고 다시 가다보니 만난 달뺌님.\n군위까지 앞으로 12km~~\n달뺌님과 같이 군위 CP 도착~\n6.15.08:23 CP7 435km 군위 GS25 인증\n군위에서 편의점식 말고 제대로된 밥을 먹고싶었는데, 이른시간이라 그런지 연곳이 없어서 바로 앞 CU로 갔다.\n거기서 충분히 보급하고, 급 신호가 와서 달뺌님 먼저 가시라 하고 화장실에서 편안하게 해결.\n사랑해요 군위우체국공중화장실~~\n네이버 지도\n군위우체국공중화장실\nnaver.me\n구미를 지나 김천에 도착하니, 그늘 없는 엄청난 땡볕에 열풍기 앞 아이스크림 처럼 녹아내리기 시작..\n가민에 36, 37, 38도까지 찍히는데, 정말 힘들었다.\n보이는 편의점마다 얼음생수 사서 등에 꼽고 달리는데도 너무 더운 날씨탓에 오래가진 않았다.\n그래도 중간중간 녹은 얼음물 마시면 이것이 바로 생명수인가~~~~ 지져스 소리가 절로 나온다.\n마지막 CP 추풍령을 향해 가는데, 뭔가 령이 붙어서 엄청난 업힐이 나올줄 알고 두근두근 거리면서 갔는데, 그냥 아무것도 아니었던? 느낌 이었음.\n그냥 이름모를 깔딱 고각 업힐들이 더 힘들었다는.\n추풍령 CP 도착해서 사진 찰칵~\n6.15.12:34 CP8 513km 추풍령 CU 인증\n무념무상~ 달리다 보니 대전 자도 도착~~\n자도 상태가 컨디션이 좋지않아 노면의 진동이 올라와 손과 팔의 피로도가 장난 아니었음.\n그리고 생각보다 긴 자도와 완벽한 역풍까지, 600중 제일 힘들었던 대전 자도길..\n마지막 finish 대전 피팅스타에 도착했고, 34시간 54분으로 성공적으로 완주!\n10분 먼저 완주하신 달뺌님과, 자원봉사해주시는 술푼달팽이님이 있으셨다.\n인증서 받고~ 인사드리고, 차가있는 주차장으로~~!\n술푼달팽이님이 이렇게 사진도 찍어주시고~~ 항상 감사합니다!\n20개월 우리 딸이 잠들기전에 얼굴 보고 싶어서 서둘러서 무안 집으로 출발.\n8시 조금 넘어 집에 도착했더니 딸이 달려나와 웃으면서 마중나와주는데 심쿵~!\n씻고 애기랑 놀아주다가 재우고, 와이프가 해준 김치찌개에 맥주 한잔 하고 곯아떨어졌다.\n다음날 딸이랑 마트에서 즐거운 시간을~~~ ㅋㅋ\n-스트라바 링크-\n대전 600 브레베 - 34hr 54m | Strava\n◼ 6월 15일 훈련상태 ◼ 😅 약간 무리한 훈련 (708) 🌳 체력 69, 피로 99, 균형 -30 ◼ 라이딩 종합 ◼ 🐶 자유로운 훈련 (적정강도) 🏷️ 적정강도 훈련, 지속성과 동기부여, 즐거움 🚵 랜도너링 📊 R파워 175, 강도 0.57, 훈련량 792 ✨ 회복시간 175 시간 ◼ 피크파워 분석 ◼ ⚡ 15초 375w (48%) ⚡ 1분 362w (77%) ⚡ 2분 318w (77%) ⚡ 5분 250w (66%) ⚡ 10분 227w (67%) ⚡ 20분 210w (64%) ⚡ 40분 195w (65%) ⚡ 1시간...\nwww.strava.com\n이번 대전 600 브레베~ 항상 고생해주시는 자봉 분들과 완주하신분들, DNF 하신분들 모두 고생 많으셨습니다~!\n그리고, 마지막으로~~귀한 주말에 와이프와 딸의 협조로 정말 즐겁게 라이딩 했습니다\n~❤️❤️\n이제 슈랜까지 200 하나 남았다~!\n-끝-","url":"https://blog.naver.com/gaegurijump/223902268623","source":"naver"},
@@ -245,6 +254,7 @@
       {"id":"n110184736625","cat":"IT/공부","catRaw":"Setting","date":"2014-02-06","title":"VMware XP 설치 & VMware NIC 원리","tags":["Setting","VMware","XP","설치"],"excerpt":"VMware XP 설치 커스텀으로 시작해서 차근차근 설정 하다보면 I/O 컨트롤러 타입 창이 나옴. xp에서는 스카시 드라이버 자체가 없으므로 아무거나 선택 하면 됨. ※ 스카시 컨트롤러는 서버에서 주로 사용 VMware 상에서 xp 를 다 깔고 난 후 아래와 같이 cmd창에서 administrator 계정을 활성화 해준다. 아래와 같이…","body":"VMware XP 설치\n커스텀으로 시작해서 차근차근 설정 하다보면 I/O 컨트롤러 타입 창이 나옴.\nxp에서는 스카시 드라이버 자체가 없으므로\n아무거나 선택\n하면 됨.\n※ 스카시 컨트롤러는 서버에서 주로 사용\nVMware 상에서 xp 를 다 깔고 난 후 아래와 같이 cmd창에서 administrator 계정을 활성화 해준다.\n아래와 같이 컴퓨터 관리에서 administrator 암호 설정을 해준다.\n로그오프후 Ctrl + Alt + Insert 두번 눌러서 방금 설정해준 관리자계정으로 로그인 한다.\n그리고 드라이버를 깔고 화면을 크게 하기 위해 VM 탭에 Install VMware Tools 를 깔아 준다.\n그리고 스냅샷을 찍어주면 VMware 를 이용한 xp 설치는 끝.\nVMware NIC 원리","url":"https://blog.naver.com/gaegurijump/110184736625","source":"naver"},
       {"id":"n110184728627","cat":"IT/공부","catRaw":"IT 정보 사이트","date":"2014-02-05","title":"IT 관련 사이트","tags":["IT 정보 사이트","IT","관련","사이트"],"excerpt":"각종 IT 관련 사이트 http://www.zdnet.co.kr/ http://www.datanet.co.kr/ http://www.itworld.co.kr/ http://www.bloter.net/ 용어 해설 사이트 http://www.ktword.co.kr/ IT 기술 해설 사이트( technical documents -> 검색)…","body":"각종 IT 관련 사이트\nhttp://www.zdnet.co.kr/\nhttp://www.datanet.co.kr/\nhttp://www.itworld.co.kr/\nhttp://www.bloter.net/\n용어 해설 사이트\nhttp://www.ktword.co.kr/\nIT 기술 해설 사이트(\ntechnical documents -> 검색)\nhttp://www.netmanias.com/\n뒷담화 사이트\nhttp://www.ggulwiki.com/\n무료 세미나, 교육\nhttp://talkit.tv/\n패킷관련 정보 사이트\nhttp://www.packetinside.com/","url":"https://blog.naver.com/gaegurijump/110184728627","source":"naver"}
     ],
+    /* ==== POSTS_END ==== */
     settings: { theme: 'dark', admin: false, showPrivate: true, showShifts: true },
     trackers: { ftp: 270, ftpGoal: 317, weight: null, weightGoal: null }
   };
@@ -262,7 +272,9 @@
     page: 1,
     cursor: new Date(),
     selected: null,
-    pendingImport: null
+    pendingImport: null,
+    editing: null,                       // 편집 중인 글 id (새 글이면 null)
+    gh: { token: '', login: '', status: 'idle', error: '' }
   };
 
   const $ = (sel, root = document) => root.querySelector(sel);
@@ -288,7 +300,8 @@
     try { saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch (e) { saved = null; }
     if (saved && Array.isArray(saved.posts)) {
       // SEED 글(네이버 글 + 사이트 공식 포스트)은 새 동기화본으로 바꾸고, 관리자 모드에서 직접 추가한 글만 남깁니다.
-      const userAdded = saved.posts.filter((p) => p.isUserCreated === true);
+      const seedIds = new Set(SEED.posts.map((p) => p.id));
+      const userAdded = saved.posts.filter((p) => p.isUserCreated === true && !seedIds.has(p.id));
       state.posts = saved.seedVersion === SEED_VERSION
         ? saved.posts
         : [...structuredClone(SEED.posts), ...userAdded];
@@ -784,9 +797,13 @@
     const start = (state.page - 1) * PER_PAGE;
     const shown = posts.slice(start, start + PER_PAGE);
     grid.innerHTML = shown.map((p) => `
-      <button type="button" class="post-card" data-post="${esc(p.id)}">
+      <article class="post-card" data-post="${esc(p.id)}" role="button" tabindex="0" aria-label="${esc(p.title)}">
+        <div class="post-actions">
+          <button type="button" class="mini-btn" data-post-edit="${esc(p.id)}" title="이 글 수정">수정</button>
+          <button type="button" class="mini-btn" data-post-del="${esc(p.id)}" title="이 글 삭제">삭제</button>
+        </div>
         <span class="post-thumb" data-cat="${esc(p.cat)}">
-          <span class="post-src">${p.source === 'naver' ? 'NAVER' : 'NEW'}</span>
+          <span class="post-src${p.localOnly ? ' local' : ''}">${p.source === 'naver' ? 'NAVER' : (p.localOnly ? '임시' : 'NEW')}</span>
           <span aria-hidden="true" class="thumb-watermark">${THUMB[p.cat] || '📝'}</span>
           <span class="thumb-stat">${p.stat ? statMain(p.stat) + statSub(p.stat) : esc((p.date || '').slice(0, 7).replace('-', '.')) + `<small>${esc(p.catRaw || p.cat)}</small>`}</span>
         </span>
@@ -799,7 +816,7 @@
             ${(p.tags || []).length ? '<span class="dot"></span><span>' + esc((p.tags || []).slice(0, 2).join(' · ')) + '</span>' : ''}
           </span>
         </span>
-      </button>`).join('');
+      </article>`).join('');
     renderPager(posts.length, pages, start, shown.length);
   }
 
@@ -888,7 +905,13 @@
     const link = p.url
       ? `<a class="btn btn-primary btn-sm" href="${esc(p.url)}" target="_blank" rel="noopener">원문 보기 ↗</a>`
       : '';
-    $('#readerFoot').innerHTML = `<div class="tags">${tags}</div>${link}`;
+    const adminBtns = state.settings.admin
+      ? `<div class="reader-admin">
+          <button class="btn btn-ghost btn-sm" type="button" data-post-edit="${esc(p.id)}">✏️ 수정</button>
+          <button class="btn btn-ghost btn-sm" type="button" data-post-del="${esc(p.id)}">🗑 삭제</button>
+        </div>`
+      : '';
+    $('#readerFoot').innerHTML = `<div class="tags">${tags}</div>${link}${adminBtns}`;
     openModal('#readerModal');
   }
 
@@ -1067,7 +1090,9 @@
       state.settings.admin = adminToggle.checked;
       document.body.classList.toggle('admin', adminToggle.checked);
       save();
-      toast(adminToggle.checked ? '관리자 모드를 켰습니다. 이 브라우저에서만 적용됩니다.' : '관리자 모드를 껐습니다.');
+      renderGhPanel();
+      renderPosts();
+      toast(adminToggle.checked ? '관리자 모드를 켰습니다. 글마다 [수정][삭제]가 나타납니다.' : '관리자 모드를 껐습니다.');
     });
 
     // 데이터 메뉴
@@ -1259,44 +1284,128 @@
       const card = e.target.closest('[data-post]');
       if (card) openReader(card.dataset.post);
     });
+    // 카드에서 Enter/Space로도 열기
+    $('#postGrid').addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      if (e.target.closest('[data-post-edit], [data-post-del]')) return;
+      const card = e.target.closest('[data-post]');
+      if (!card) return;
+      e.preventDefault();
+      openReader(card.dataset.post);
+    });
+
+    // 카드·리더의 [수정][삭제] 버튼 (캡처 단계에서 먼저 잡아 카드 열기를 막습니다)
+    document.addEventListener('click', (e) => {
+      const editBtn = e.target.closest('[data-post-edit]');
+      if (editBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        const post = state.posts.find((p) => p.id === editBtn.dataset.postEdit);
+        if (post) { closeModal('#readerModal'); openEditor(post); }
+        return;
+      }
+      const delBtn = e.target.closest('[data-post-del]');
+      if (delBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        armConfirm(delBtn, '정말 삭제?', () => removePost(delBtn.dataset.postDel));
+      }
+    }, true);
 
     // 글쓰기
-    const openEditor = () => {
-      $('#editorForm').reset();
-      openModal('#editorModal');
-    };
-    $('#openEditor').addEventListener('click', openEditor);
-    $('#heroWrite').addEventListener('click', openEditor);
+    const startNewPost = () => openEditor(null);
+    $('#openEditor').addEventListener('click', startNewPost);
+    $('#heroWrite').addEventListener('click', startNewPost);
 
     $('#postCat').innerHTML = CATEGORIES.filter((c) => c !== '전체')
       .map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
 
+    // 본문 툴바
+    $('#editorToolbar').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-md]');
+      if (!btn) return;
+      applyMarkdown(btn.dataset.md);
+    });
+    let previewTimer = 0;
+    $('#postBody').addEventListener('input', () => {
+      clearTimeout(previewTimer);
+      previewTimer = setTimeout(renderPreview, 120);
+    });
+    $('#postBody').addEventListener('keydown', (e) => {
+      if (!(e.metaKey || e.ctrlKey)) return;
+      const k = e.key.toLowerCase();
+      if (k === 'b') { e.preventDefault(); applyMarkdown('bold'); }
+      if (k === 'i') { e.preventDefault(); applyMarkdown('italic'); }
+    });
+    $('#editorPreviewBtn').addEventListener('click', () => {
+      const split = $('#editorSplit');
+      const off = split.classList.toggle('preview-off');
+      const btn = $('#editorPreviewBtn');
+      btn.classList.toggle('is-on', !off);
+      btn.setAttribute('aria-pressed', String(!off));
+      if (!off) renderPreview();
+    });
+
+    $('#editorDelete').addEventListener('click', () => {
+      if (!state.editing) return;
+      armConfirm($('#editorDelete'), '정말 삭제?', () => removePost(state.editing));
+    });
+
     $('#editorForm').addEventListener('submit', (e) => {
       e.preventDefault();
-      const title = $('#postTitle').value.trim();
-      if (!title) return;
-      const tags = $('#postTags').value.split(',').map((s) => s.trim()).filter(Boolean);
-      state.posts.unshift({
-        id: 'p' + Date.now(),
-        cat: $('#postCat').value,
-        date: todayStr(),
-        title,
-        tags,
-        excerpt: ($('#postBody').value || '').replace(/[#>*\[\]]/g, '').slice(0, 160),
-        body: $('#postBody').value.trim(),
-        url: null,
-        source: 'local'
-      });
-      save();
-      closeModal('#editorModal');
-      state.cat = '전체';
-      state.q = '';
-      state.page = 1;
-      $('#searchInput').value = '';
-      renderFilters();
-      renderPosts();
-      toast('글을 저장했습니다. (이 브라우저에 보관)');
+      savePostFromEditor();
     });
+
+    // GitHub 토큰 연결 패널
+    const ghToggle = $('#ghToggleForm');
+    if (ghToggle) {
+      ghToggle.addEventListener('click', () => {
+        const form = $('#ghForm');
+        form.hidden = !form.hidden;
+        ghToggle.setAttribute('aria-expanded', String(!form.hidden));
+        if (!form.hidden) {
+          $('#ghToken').value = '';
+          $('#ghError').textContent = '';
+          $('#ghToken').focus();
+        }
+      });
+    }
+    if ($('#ghForm')) {
+      $('#ghForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const token = $('#ghToken').value.trim();
+        const errEl = $('#ghError');
+        const btn = $('#ghConnectBtn');
+        errEl.textContent = '';
+        if (!token) { errEl.textContent = '토큰을 입력해 주세요.'; return; }
+        btn.disabled = true;
+        btn.textContent = '확인 중…';
+        try {
+          const login = await ghVerify(token, { save: true });
+          $('#ghToken').value = '';
+          $('#ghForm').hidden = true;
+          ghToggle.setAttribute('aria-expanded', 'false');
+          toast(`GitHub 연동 완료 (@${login}) — 이제 [저장 및 발행]으로 사이트에 반영됩니다.`);
+        } catch (err) {
+          errEl.textContent = ghErrorText(err);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '연결하고 확인';
+        }
+      });
+    }
+    if ($('#ghDisconnect')) {
+      $('#ghDisconnect').addEventListener('click', () => {
+        ghForgetToken();
+        state.gh.status = 'idle';
+        state.gh.login = '';
+        state.gh.error = '';
+        const form = $('#ghForm');
+        if (form) form.hidden = true;
+        renderGhPanel();
+        toast('GitHub 연동을 해제했습니다. 이제 글은 이 브라우저에만 저장됩니다.');
+      });
+    }
 
     // 트래커 저장
     $('#saveTrackers').addEventListener('click', () => {
@@ -1333,6 +1442,474 @@
     });
   }
 
+  /* ======================================================= GitHub 직접 발행 */
+  /* 브라우저에서 GitHub Git Data API로 app.js를 다시 씁니다.
+     (Contents API는 1MB까지만 되는데 app.js가 865KB라 base64로는 넘칩니다.)
+     토큰은 localStorage에만 있고, 커밋되는 파일에는 절대 들어가지 않습니다. */
+
+  function ghToken() {
+    try { return localStorage.getItem(GH.tokenKey) || ''; } catch (e) { return state.gh.token || ''; }
+  }
+  function ghStoreToken(t) {
+    state.gh.token = t;
+    try { localStorage.setItem(GH.tokenKey, t); } catch (e) { /* 저장 실패는 무시 */ }
+  }
+  function ghForgetToken() {
+    state.gh.token = '';
+    try { localStorage.removeItem(GH.tokenKey); } catch (e) { /* 무시 */ }
+  }
+  function ghConnected() { return !!ghToken() && state.gh.status === 'ok'; }
+
+  /* UTF-8 문자열 → base64 (큰 파일도 스택 넘침 없이) */
+  function b64FromUtf8(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = '';
+    const CHUNK = 0x8000;
+    for (let i = 0; i < bytes.length; i += CHUNK) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CHUNK));
+    }
+    return btoa(bin);
+  }
+
+  async function ghRequest(path, { method = 'GET', body = null, token = '' } = {}) {
+    const headers = { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
+    if (token) headers.Authorization = 'Bearer ' + token;
+    if (body) headers['Content-Type'] = 'application/json';
+    let res;
+    try {
+      res = await fetch(GH.api + path, {
+        method, headers, body: body ? JSON.stringify(body) : undefined, cache: 'no-store'
+      });
+    } catch (e) {
+      throw Object.assign(new Error('네트워크 오류로 GitHub에 연결하지 못했습니다.'), { status: 0 });
+    }
+    if (res.status === 204) return null;
+    let data = null;
+    try { data = await res.json(); } catch (e) { data = null; }
+    if (!res.ok) {
+      const err = new Error((data && data.message) || ('HTTP ' + res.status));
+      err.status = res.status;
+      throw err;
+    }
+    return data;
+  }
+
+  function ghErrorText(err) {
+    if (!err) return '알 수 없는 오류가 발생했습니다.';
+    if (err.status === 0) return '인터넷 연결을 확인해 주세요. GitHub에 닿지 못했습니다.';
+    if (err.status === 401) return '토큰이 유효하지 않습니다. 새 토큰으로 다시 연결해 주세요.';
+    if (err.status === 403) return '이 토큰에 쓰기 권한이 없습니다. Contents 권한을 Read and write로 발급했는지 확인해 주세요.';
+    if (err.status === 404) return '저장소나 파일을 찾지 못했습니다. 토큰에 GDKDSK/GDKDSK.github.io 접근 권한이 있는지 확인해 주세요.';
+    if (err.status === 409) return 'GitHub 저장소가 그 사이에 바뀌었습니다. 잠시 뒤 다시 시도해 주세요.';
+    if (err.status === 422) return 'GitHub이 요청을 거절했습니다(422). 잠시 뒤 다시 시도해 주세요.';
+    if (err.status >= 500) return 'GitHub 서버가 잠시 응답하지 않습니다. 잠시 뒤 다시 시도해 주세요.';
+    return err.message || 'GitHub 요청이 실패했습니다.';
+  }
+
+  async function ghVerify(token, { save = false, quiet = false } = {}) {
+    if (!quiet) { state.gh.status = 'busy'; state.gh.error = ''; renderGhPanel(); }
+    try {
+      const me = await ghRequest('/user', { token });
+      const repo = await ghRequest(`/repos/${GH.owner}/${GH.repo}`, { token });
+      if (repo && repo.permissions && repo.permissions.push === false) {
+        throw Object.assign(new Error('이 저장소에 쓸 권한이 없습니다.'), { status: 403 });
+      }
+      if (save) ghStoreToken(token);
+      state.gh.token = token;
+      state.gh.login = (me && me.login) || GH.owner;
+      state.gh.status = 'ok';
+      state.gh.error = '';
+      renderGhPanel();
+      return state.gh.login;
+    } catch (err) {
+      state.gh.status = 'err';
+      state.gh.error = ghErrorText(err);
+      if (save) ghForgetToken();
+      renderGhPanel();
+      throw err;
+    }
+  }
+
+  function renderGhPanel() {
+    const panel = $('#ghPanel');
+    if (!panel) return;
+    const token = ghToken();
+    const dot = $('#ghDot');
+    const status = $('#ghStatus');
+    const hint = $('#ghHint');
+    const toggle = $('#ghToggleForm');
+    const dis = $('#ghDisconnect');
+    if (!dot || !status) return;
+    dot.className = 'gh-dot';
+    if (!token) {
+      status.textContent = '미연동 — 이 브라우저에만 임시 저장';
+      hint.textContent = 'GitHub 토큰을 연결하면 [저장 및 발행]으로 gdkdsk.github.io에 바로 반영됩니다.';
+      if (toggle) toggle.textContent = '토큰 연결';
+      if (dis) dis.hidden = true;
+    } else if (state.gh.status === 'ok') {
+      dot.classList.add('on');
+      status.textContent = `GitHub 연동됨 (@${state.gh.login || GH.owner})`;
+      hint.textContent = '글을 저장하면 GDKDSK/GDKDSK.github.io에 커밋되고, 보통 30초~1분 뒤 모든 방문자에게 반영됩니다.';
+      if (toggle) toggle.textContent = '토큰 변경';
+      if (dis) dis.hidden = false;
+    } else if (state.gh.status === 'err') {
+      dot.classList.add('err');
+      status.textContent = '토큰을 확인하지 못했습니다';
+      hint.textContent = state.gh.error || '토큰을 다시 연결해 주세요.';
+      if (toggle) toggle.textContent = '다시 연결';
+      if (dis) dis.hidden = false;
+    } else {
+      dot.classList.add('busy');
+      status.textContent = 'GitHub 토큰 확인 중…';
+      if (toggle) toggle.textContent = '토큰 변경';
+      if (dis) dis.hidden = false;
+    }
+    updateEditorMode();
+  }
+
+  /* --- 사이트 파일 다시 쓰기 --------------------------------------------- */
+  const POSTS_START_RE = /\/\* ==== POSTS_START[^\n]*\n/;
+  const POSTS_END_MARK = '/* ==== POSTS_END ==== */';
+
+  function serializePosts(posts) {
+    const rows = posts.map((p) => '      ' + JSON.stringify(p));
+    return '    posts: [\n' + rows.join(',\n') + '\n    ],';
+  }
+
+  function nextSeedVersion() {
+    const d = new Date();
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}-p${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
+  }
+
+  function buildAppJs(src, posts, version) {
+    const start = POSTS_START_RE.exec(src);
+    const endAt = src.indexOf(POSTS_END_MARK);
+    if (!start || endAt < 0 || endAt < start.index) {
+      throw new Error('app.js에서 글 목록 표식(POSTS_START/POSTS_END)을 찾지 못했습니다. 사이트 파일 구조가 바뀌었습니다.');
+    }
+    const bodyStart = start.index + start[0].length;
+    const bodyEnd = src.lastIndexOf('\n', endAt) + 1;
+    const next = src.slice(0, bodyStart) + serializePosts(posts) + '\n' + src.slice(bodyEnd);
+    if (!/const SEED_VERSION = '[^']*';/.test(next)) {
+      throw new Error('app.js에서 SEED_VERSION을 찾지 못해 캐시를 갱신할 수 없습니다.');
+    }
+    return next.replace(/const SEED_VERSION = '[^']*';/, `const SEED_VERSION = '${version}';`);
+  }
+
+  function buildIndexHtml(src, version) {
+    return src.replace(/app\.js\?v=[^"']+/, `app.js?v=${version}`);
+  }
+
+  async function fetchRepoText(path, ref) {
+    const url = `${GH.rawBase}/${GH.owner}/${GH.repo}/${ref}/${path}`;
+    const res = await fetch(url, { cache: 'no-store' });
+    if (!res.ok) throw new Error(`${path} 파일을 불러오지 못했습니다 (HTTP ${res.status}).`);
+    return res.text();
+  }
+
+  function publishablePosts() {
+    return state.posts.filter((p) => !p.localOnly);
+  }
+
+  /* 1) 현재 커밋·트리 확인 → 2) 파일 원본 받기 → 3) blob/tree/commit/ref 순서로 올리기 */
+  async function publishSite(commitMessage, onStep) {
+    const token = ghToken();
+    if (!token) throw new Error('GitHub 토큰이 연결되어 있지 않습니다.');
+    const say = (m) => { if (onStep) onStep(m); };
+    const base = `/repos/${GH.owner}/${GH.repo}`;
+
+    say('GitHub 저장소 상태 확인 중…');
+    const ref = await ghRequest(`${base}/git/ref/heads/${GH.branch}`, { token });
+    const parentSha = ref && ref.object && ref.object.sha;
+    if (!parentSha) throw new Error('main 브랜치의 최신 커밋을 읽지 못했습니다.');
+    const parent = await ghRequest(`${base}/git/commits/${parentSha}`, { token });
+    const baseTree = parent && parent.tree && parent.tree.sha;
+    if (!baseTree) throw new Error('저장소 트리를 읽지 못했습니다.');
+
+    say('현재 사이트 파일 내려받는 중…');
+    const [appSrc, htmlSrc] = await Promise.all([
+      fetchRepoText('app.js', parentSha),
+      fetchRepoText('index.html', parentSha)
+    ]);
+
+    const version = nextSeedVersion();
+    const nextApp = buildAppJs(appSrc, publishablePosts(), version);
+    const nextHtml = buildIndexHtml(htmlSrc, version);
+
+    say('새 파일 올리는 중… (약 1MB)');
+    const [appBlob, htmlBlob] = await Promise.all([
+      ghRequest(`${base}/git/blobs`, { method: 'POST', token, body: { content: b64FromUtf8(nextApp), encoding: 'base64' } }),
+      ghRequest(`${base}/git/blobs`, { method: 'POST', token, body: { content: b64FromUtf8(nextHtml), encoding: 'base64' } })
+    ]);
+
+    say('커밋 만드는 중…');
+    const tree = await ghRequest(`${base}/git/trees`, {
+      method: 'POST', token,
+      body: {
+        base_tree: baseTree,
+        tree: [
+          { path: 'app.js', mode: '100644', type: 'blob', sha: appBlob.sha },
+          { path: 'index.html', mode: '100644', type: 'blob', sha: htmlBlob.sha }
+        ]
+      }
+    });
+    const commit = await ghRequest(`${base}/git/commits`, {
+      method: 'POST', token,
+      body: { message: commitMessage, tree: tree.sha, parents: [parentSha] }
+    });
+
+    say('main 브랜치에 반영하는 중…');
+    await ghRequest(`${base}/git/refs/heads/${GH.branch}`, {
+      method: 'PATCH', token, body: { sha: commit.sha, force: false }
+    });
+
+    // Pages 빌드가 끝날 때까지 잠깐 지켜봅니다(실패해도 커밋은 이미 올라갔습니다).
+    say('GitHub Pages 빌드 기다리는 중…');
+    let live = false;
+    for (let i = 0; i < 12; i++) {
+      await new Promise((r) => setTimeout(r, 5000));
+      try {
+        const head = await ghRequest(`${base}/commits/${GH.branch}`, { token });
+        if (head && head.sha === commit.sha) { live = true; break; }
+      } catch (e) { /* 확인은 참고용이라 실패해도 넘어갑니다 */ }
+    }
+    say(live ? '배포 확인 — 곧 모든 방문자에게 반영됩니다.' : '커밋 완료 — 보통 30초~1분 뒤 반영됩니다.');
+    return { sha: commit.sha, version, live };
+  }
+
+  /* ============================================================ 글 편집기 */
+  function updateEditorMode() {
+    const btn = $('#editorSave');
+    if (!btn) return;
+    const on = ghConnected();
+    btn.textContent = on ? '저장 및 발행' : '이 브라우저에 저장';
+    btn.title = on ? 'GitHub에 커밋하고 사이트를 갱신합니다' : 'GitHub 연동 전에는 이 브라우저에만 저장됩니다';
+    const note = $('#editorNote');
+    if (note) {
+      note.innerHTML = on
+        ? '저장하면 <strong>GDKDSK/GDKDSK.github.io</strong>에 커밋되고, 보통 30초~1분 뒤 홈페이지에 반영됩니다.'
+        : 'GitHub 연동 전에는 이 브라우저(localStorage)에만 저장됩니다. 관리자 패널에서 토큰을 연결하면 실제 홈페이지에 발행됩니다.';
+    }
+  }
+
+  function renderPreview() {
+    const el = $('#postPreview');
+    const ta = $('#postBody');
+    if (!el || !ta) return;
+    const text = ta.value.trim();
+    el.innerHTML = text ? renderMarkdown(text) : '';
+  }
+
+  function openEditor(post) {
+    state.editing = post ? post.id : null;
+    const form = $('#editorForm');
+    if (!form) return;
+    form.reset();
+    $('#editorTitle').textContent = post ? '글 수정' : '새 글 쓰기';
+    $('#postTitle').value = post ? post.title : '';
+    const catSel = $('#postCat');
+    const wantCat = post && post.cat ? post.cat : '자전거/랜도너스';
+    if (wantCat && !Array.from(catSel.options).some((o) => o.value === wantCat)) {
+      const opt = document.createElement('option');
+      opt.value = wantCat;
+      opt.textContent = wantCat;
+      catSel.appendChild(opt);
+    }
+    catSel.value = wantCat;
+    $('#postDate').value = post && post.date ? post.date : todayStr();
+    $('#postTags').value = post ? (post.tags || []).join(', ') : '';
+    $('#postBody').value = post ? (post.body || post.excerpt || '') : '';
+    const del = $('#editorDelete');
+    del.hidden = !post;
+    del.dataset.arm = '';
+    del.classList.remove('arm');
+    del.textContent = '삭제';
+    const status = $('#editorStatus');
+    status.hidden = true;
+    status.className = 'editor-status';
+    status.textContent = '';
+    const split = $('#editorSplit');
+    if (split && window.innerWidth > 860) split.classList.remove('preview-off');
+    const pv = $('#editorPreviewBtn');
+    if (pv && split) {
+      const on = !split.classList.contains('preview-off');
+      pv.classList.toggle('is-on', on);
+      pv.setAttribute('aria-pressed', String(on));
+    }
+    updateEditorMode();
+    renderPreview();
+    openModal('#editorModal');
+  }
+
+  function applyMarkdown(kind) {
+    const ta = $('#postBody');
+    if (!ta) return;
+    const start = ta.selectionStart;
+    const end = ta.selectionEnd;
+    const sel = ta.value.slice(start, end);
+    const wrap = (before, after, placeholder) => {
+      const text = sel || placeholder || '';
+      ta.setRangeText(before + text + after, start, end, 'end');
+      if (!sel) {
+        const from = start + before.length;
+        ta.setSelectionRange(from, from + text.length);
+      }
+    };
+    const prefixLines = (mark) => {
+      const lineStart = ta.value.lastIndexOf('\n', start - 1) + 1;
+      const block = ta.value.slice(lineStart, end);
+      const lines = block.split('\n').map((l) => mark + l.replace(/^(#{1,6}\s+|>\s+|[-*]\s+)/, ''));
+      ta.setRangeText(lines.join('\n'), lineStart, end, 'end');
+    };
+    switch (kind) {
+      case 'bold': wrap('**', '**', '굵은 글씨'); break;
+      case 'italic': wrap('*', '*', '기울인 글씨'); break;
+      case 'h2': prefixLines('## '); break;
+      case 'h3': prefixLines('### '); break;
+      case 'quote': prefixLines('> '); break;
+      case 'list': prefixLines('- '); break;
+      case 'link': wrap('[', '](https://)', '링크 텍스트'); break;
+      case 'image': wrap('![', '](https://이미지주소)', '이미지 설명'); break;
+      case 'code': wrap('```\n', '\n```', '여기에 코드'); break;
+      case 'hr': {
+        const lead = start > 0 && ta.value[start - 1] !== '\n' ? '\n\n' : '';
+        ta.setRangeText(lead + '---\n\n', start, end, 'end');
+        break;
+      }
+      default: return;
+    }
+    ta.focus();
+    renderPreview();
+  }
+
+  function blogRefresh() {
+    state.cat = '전체';
+    state.q = '';
+    state.page = 1;
+    const s = $('#searchInput');
+    if (s) s.value = '';
+    renderFilters();
+    renderPosts();
+  }
+
+  function nextPostFromEditor() {
+    const title = $('#postTitle').value.trim();
+    if (!title) { toast('제목을 입력해 주세요.'); $('#postTitle').focus(); return null; }
+    const cat = $('#postCat').value || '일상/육아';
+    const date = $('#postDate').value || todayStr();
+    const tags = $('#postTags').value.split(',').map((s) => s.trim()).filter(Boolean);
+    const body = $('#postBody').value.trim();
+    const existing = state.editing ? state.posts.find((p) => p.id === state.editing) : null;
+    const next = existing
+      ? { ...existing }
+      : { id: 'p' + Date.now(), cat, date, title, tags, excerpt: '', body, url: null, source: 'local', isUserCreated: true };
+    next.title = title;
+    next.cat = cat;
+    next.date = date;
+    next.tags = tags;
+    next.body = body;
+    const plain = body.replace(/[#>*\[\]!>`-]/g, ' ').replace(/\s+/g, ' ').trim();
+    next.excerpt = plain.slice(0, 160) || next.excerpt || '';
+    return next;
+  }
+
+  async function savePostFromEditor() {
+    const next = nextPostFromEditor();
+    if (!next) return;
+    const existing = state.editing ? state.posts.find((p) => p.id === state.editing) : null;
+    const connected = ghConnected();
+    if (connected) delete next.localOnly;
+    else if (!existing) next.localOnly = true;
+
+    if (existing) Object.assign(existing, next);
+    else state.posts.unshift(next);
+
+    state.editing = next.id;
+    save();
+    blogRefresh();
+
+    const btn = $('#editorSave');
+    const status = $('#editorStatus');
+    const label = btn ? btn.textContent : '';
+
+    if (!connected) {
+      if (status) {
+        status.hidden = false;
+        status.className = 'editor-status';
+        status.textContent = '이 브라우저에만 저장했습니다. GitHub 연동 후 [저장 및 발행]을 누르면 사이트에 반영됩니다.';
+      }
+      toast(existing ? '이 기기에서만 수정했습니다.' : '이 기기에 임시로 저장했습니다.');
+      closeModal('#editorModal');
+      return;
+    }
+
+    if (btn) { btn.disabled = true; btn.textContent = '발행 중…'; }
+    if (status) { status.hidden = false; status.className = 'editor-status'; status.textContent = 'GitHub에 저장하는 중…'; }
+    try {
+      const res = await publishSite(
+        `${existing ? '블로그 글 수정' : '블로그 글 작성'}: ${next.title}`,
+        (m) => { if (status) status.textContent = m; }
+      );
+      toast(`발행 완료 — 커밋 ${res.sha.slice(0, 7)}. 30초~1분 뒤 홈페이지에 반영됩니다.`);
+      closeModal('#editorModal');
+    } catch (err) {
+      if (status) {
+        status.className = 'editor-status err';
+        status.textContent = `발행 실패: ${ghErrorText(err)} — 글은 이 기기에 저장해 두었습니다. 잠시 뒤 다시 시도해 주세요.`;
+      }
+      toast('발행에 실패했습니다. 이 기기에는 저장했습니다.');
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = label || '저장 및 발행'; }
+      updateEditorMode();
+    }
+  }
+
+  async function removePost(id) {
+    const post = state.posts.find((p) => p.id === id);
+    if (!post) return;
+    const connected = ghConnected();
+    const snapshot = state.posts.slice();
+    state.posts = state.posts.filter((p) => p.id !== id);
+    state.editing = null;
+    save();
+    closeModal('#readerModal');
+    closeModal('#editorModal');
+    blogRefresh();
+    if (!connected) {
+      toast('이 브라우저에서 지웠습니다. GitHub 연동 후 발행하면 사이트에서도 사라집니다.');
+      return;
+    }
+    toast('GitHub에서 글을 지우는 중…');
+    try {
+      const res = await publishSite(`블로그 글 삭제: ${post.title}`, () => {});
+      toast(`삭제 완료 — 커밋 ${res.sha.slice(0, 7)}. 잠시 뒤 홈페이지에서도 사라집니다.`);
+    } catch (err) {
+      state.posts = snapshot;
+      save();
+      blogRefresh();
+      toast(`삭제를 발행하지 못해 글을 되돌렸습니다. (${ghErrorText(err)})`);
+    }
+  }
+
+  function armConfirm(btn, label, fn) {
+    if (btn.dataset.arm === '1') {
+      btn.dataset.arm = '';
+      btn.classList.remove('arm');
+      fn();
+      return;
+    }
+    btn.dataset.arm = '1';
+    btn.classList.add('arm');
+    const prev = btn.textContent;
+    btn.textContent = label;
+    setTimeout(() => {
+      if (!btn.isConnected || btn.dataset.arm !== '1') return;
+      btn.dataset.arm = '';
+      btn.classList.remove('arm');
+      btn.textContent = prev;
+    }, 3000);
+  }
+
   /* ------------------------------------------------------------ 렌더 총괄 */
   function renderAll() {
     renderHero();
@@ -1356,6 +1933,10 @@
     bind();
     renderDataPop();
     renderAll();
+    renderGhPanel();
+    // 저장해 둔 GitHub 토큰이 있으면 조용히 확인합니다.
+    const savedToken = ghToken();
+    if (savedToken) ghVerify(savedToken, { quiet: true }).catch(() => {});
 
     // 이 기기에서 기억한 키가 있으면 바로 열어 둡니다.
     await tryRememberedKey();

@@ -7,7 +7,7 @@
   <meta name="description" content="개돌킹의 공간 — 2,030km 랜도너스, 캠핑, 여행, 일상과 리뷰를 기록하는 개인 홈페이지." />
   <meta name="theme-color" content="#0a0e13" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>🚴</text></svg>" />
-  <link rel="stylesheet" href="styles.css?v=20261202-3" />
+  <link rel="stylesheet" href="styles.css?v=20261202-9" />
 </head>
 <body>
   <a class="skip" href="#top">본문으로 건너뛰기</a>
@@ -160,6 +160,29 @@
             <button class="btn btn-primary btn-sm admin-only" id="openEditor" type="button">+ 글쓰기</button>
           </div>
 
+          <div class="gh-panel admin-only" id="ghPanel">
+            <div class="gh-row">
+              <span class="gh-dot" id="ghDot" aria-hidden="true"></span>
+              <div class="gh-info">
+                <strong id="ghStatus">미연동 — 이 브라우저에만 임시 저장</strong>
+                <p class="hint" id="ghHint">GitHub 토큰을 연결하면 [저장 및 발행]으로 gdkdsk.github.io에 바로 반영됩니다.</p>
+              </div>
+              <button class="btn btn-ghost btn-sm" id="ghDisconnect" type="button" hidden>연동 해제</button>
+              <button class="btn btn-ghost btn-sm" id="ghToggleForm" type="button" aria-expanded="false">토큰 연결</button>
+            </div>
+            <form class="gh-form" id="ghForm" hidden autocomplete="off">
+              <label>GitHub Personal Access Token
+                <input type="password" id="ghToken" placeholder="ghp_... 또는 github_pat_..." autocomplete="off" spellcheck="false" />
+              </label>
+              <div class="gh-form-actions">
+                <button class="btn btn-primary btn-sm" type="submit" id="ghConnectBtn">연결하고 확인</button>
+                <a class="gh-help" href="https://github.com/settings/tokens" target="_blank" rel="noopener">토큰 발급 방법 ↗</a>
+              </div>
+              <p class="hint gh-help-note">권한은 <strong>Contents: Read and write</strong>만 있으면 됩니다. 토큰은 이 브라우저(localStorage)에만 저장되고 사이트 소스·커밋에는 절대 남지 않습니다. 공용 PC에서는 쓰고 나서 [연동 해제]를 눌러 주세요.</p>
+              <p class="gh-error" id="ghError" role="alert"></p>
+            </form>
+          </div>
+
           <div class="filters" id="catFilters" role="group" aria-label="카테고리 필터"></div>
 
           <div class="search">
@@ -233,7 +256,7 @@
 
   <footer class="footer wrap">
     <p>© 2026 개돌킹의 공간 · 캠핑 · 자전거 · 여행 · 일상 · 리뷰</p>
-    <p class="hint">관리자 모드는 이 브라우저에서만 켜지는 데모입니다(서버 인증 없음). 글은 localStorage에 저장되고, 일정은 암호문만 내려받아 비밀번호로 열립니다.</p>
+    <p class="hint">관리자 모드는 이 브라우저에서만 켜집니다(서버 인증 없음). GitHub 토큰을 연결하면 글 수정·발행이 실제 사이트에 저장되고, 연결하지 않으면 이 브라우저에만 임시 보관됩니다. 일정은 암호문만 내려받아 비밀번호로 열립니다.</p>
   </footer>
 
   <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
@@ -299,22 +322,51 @@
         <h2 id="editorTitle">새 글 쓰기</h2>
         <button class="icon-btn" type="button" data-close aria-label="닫기">✕</button>
       </header>
-      <label>제목 <input id="postTitle" required maxlength="120" placeholder="오늘의 라이딩" /></label>
-      <div class="form-grid">
+
+      <label>제목 <input id="postTitle" required maxlength="140" placeholder="오늘의 라이딩" /></label>
+      <div class="form-grid form-grid-3">
         <label>카테고리 <select id="postCat"></select></label>
+        <label>날짜 <input type="date" id="postDate" required /></label>
         <label>태그 <input id="postTags" placeholder="콤마로 구분: 자전거, 주말" /></label>
       </div>
-      <label>본문 <textarea id="postBody" rows="9" placeholder="# 소제목&#10;마크다운 문법을 쓸 수 있습니다. **강조**, - 목록, [링크](https://...)"></textarea></label>
-      <p class="editor-note">저장한 글은 이 브라우저(localStorage)에 보관됩니다. 오른쪽 위 ⋯ 메뉴에서 JSON으로 내보내 두면 안전합니다.</p>
-      <div class="editor-actions">
-        <button type="button" class="btn btn-ghost" data-close>취소</button>
-        <button class="btn btn-primary" type="submit">저장</button>
+
+      <div class="editor-toolbar" id="editorToolbar" role="toolbar" aria-label="본문 서식">
+        <button type="button" data-md="bold" title="굵게 **텍스트**" aria-label="굵게"><b>B</b></button>
+        <button type="button" data-md="italic" title="기울임 *텍스트*" aria-label="기울임"><i>I</i></button>
+        <span class="tb-sep" aria-hidden="true"></span>
+        <button type="button" data-md="h2" title="큰 제목 ##" aria-label="큰 제목">H2</button>
+        <button type="button" data-md="h3" title="작은 제목 ###" aria-label="작은 제목">H3</button>
+        <button type="button" data-md="quote" title="인용구 >" aria-label="인용구">❝</button>
+        <button type="button" data-md="list" title="목록 -" aria-label="목록">≔</button>
+        <button type="button" data-md="hr" title="구분선 ---" aria-label="구분선">―</button>
+        <span class="tb-sep" aria-hidden="true"></span>
+        <button type="button" data-md="link" title="링크 [텍스트](주소)" aria-label="링크">🔗</button>
+        <button type="button" data-md="image" title="이미지 ![설명](주소)" aria-label="이미지">🖼</button>
+        <button type="button" data-md="code" title="코드블록" aria-label="코드블록">코드</button>
+        <span class="tb-sep" aria-hidden="true"></span>
+        <button type="button" id="editorPreviewBtn" class="tb-toggle is-on" aria-pressed="true" title="미리보기 켜기·끄기">미리보기</button>
       </div>
+
+      <div class="editor-split" id="editorSplit">
+        <label class="editor-body-label">본문
+          <textarea id="postBody" rows="14" placeholder="# 소제목&#10;마크다운 문법을 쓸 수 있습니다. **강조**, - 목록, [링크](https://...)"></textarea>
+        </label>
+        <div class="editor-preview reader-body" id="postPreview" aria-live="polite" aria-label="미리보기"></div>
+      </div>
+
+      <p class="editor-note" id="editorNote">GitHub 연동 전에는 이 브라우저(localStorage)에만 저장됩니다. 연동 후 [저장 및 발행]을 누르면 실제 홈페이지에 영구 반영됩니다.</p>
+      <div class="editor-actions">
+        <button type="button" class="btn btn-ghost btn-sm editor-del" id="editorDelete" hidden>삭제</button>
+        <span class="editor-spacer"></span>
+        <button type="button" class="btn btn-ghost" data-close>취소</button>
+        <button class="btn btn-primary" type="submit" id="editorSave">저장 및 발행</button>
+      </div>
+      <p class="editor-status" id="editorStatus" role="status" hidden></p>
     </form>
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=20261202-6"></script>
+  <script src="app.js?v=20261202-9"></script>
 </body>
 </html>
