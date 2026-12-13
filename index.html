@@ -7,7 +7,7 @@
   <meta name="description" content="개돌킹의 공간 — 2,030km 랜도너스, 캠핑, 여행, 일상과 리뷰를 기록하는 개인 홈페이지." />
   <meta name="theme-color" content="#0a0e13" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>🚴</text></svg>" />
-  <link rel="stylesheet" href="styles.css?v=20261202-10" />
+  <link rel="stylesheet" href="styles.css?v=20261213-1" />
 </head>
 <body>
   <a class="skip" href="#top">본문으로 건너뛰기</a>
@@ -24,6 +24,9 @@
 
       <nav class="nav" aria-label="주요 섹션">
         <a href="#schedule">일정</a>
+        <a href="#study" data-study-nav="economy">경제공부</a>
+        <a href="#study" data-study-nav="japanese">일본어</a>
+        <a href="#study" data-study-nav="english">영어</a>
         <a href="#blog">블로그</a>
         <a href="#records">기록</a>
       </nav>
@@ -149,6 +152,50 @@
 
           <div id="calGrid" class="cal-grid" hidden></div>
           <p class="cal-note" id="calNote" hidden>일정은 가족 비밀번호로 암호화되어 있습니다. ‘개인 일정’을 켜면 이 브라우저에서만 개인 항목 제목이 보입니다.</p>
+        </section>
+
+        <section class="card" id="study" aria-labelledby="studyTitle">
+          <div class="card-head study-head">
+            <div>
+              <h2 id="studyTitle">공부 기록</h2>
+              <p class="muted" id="studySummary">매일 아침 한 꼭지씩 — 경제공부 · 일본어 · 영어</p>
+            </div>
+            <div class="seg study-tabs" id="studyTabs" role="tablist" aria-label="공부 과목">
+              <button class="seg-btn is-active" type="button" role="tab" id="studyTab-economy" aria-controls="studyList" data-subject="economy" aria-selected="true">📘 경제공부 <b class="tab-count" data-count="economy">—</b></button>
+              <button class="seg-btn" type="button" role="tab" id="studyTab-japanese" aria-controls="studyList" data-subject="japanese" aria-selected="false">🗾 일본어 <b class="tab-count" data-count="japanese">—</b></button>
+              <button class="seg-btn" type="button" role="tab" id="studyTab-english" aria-controls="studyList" data-subject="english" aria-selected="false">🔤 영어 <b class="tab-count" data-count="english">—</b></button>
+            </div>
+          </div>
+
+          <div class="study-empty" id="studyEmpty" hidden>공부 기록을 불러오는 중…</div>
+
+          <div id="studyPanel" hidden>
+            <div class="study-progress">
+              <div class="sp-top">
+                <p class="sp-name" id="spName">—</p>
+                <p class="sp-count" id="spCount">—</p>
+              </div>
+              <div class="bar sp-bar" role="progressbar" aria-label="커리큘럼 진행률" aria-valuemin="0" aria-valuemax="100" id="spTrack">
+                <span class="bar-fill" id="spBar" style="width:0%"></span>
+              </div>
+              <p class="sp-next" id="spNext">—</p>
+            </div>
+
+            <div class="study-tools">
+              <div class="seg seg-sm" role="group" aria-label="일차 정렬">
+                <button class="seg-btn is-active" type="button" data-order="desc" aria-pressed="true">최신 일차부터</button>
+                <button class="seg-btn" type="button" data-order="asc" aria-pressed="false">1일차부터</button>
+              </div>
+              <p class="hint">일차를 누르면 그날 배운 내용이 펼쳐집니다.</p>
+            </div>
+
+            <div class="study-list" id="studyList" role="tabpanel" aria-label="일차별 학습"></div>
+
+            <details class="study-plan" id="studyPlan">
+              <summary>앞으로 배울 커리큘럼 <span class="muted" id="studyPlanCount"></span></summary>
+              <div class="plan-body" id="studyPlanBody"></div>
+            </details>
+          </div>
         </section>
 
         <section class="card" id="blog">
@@ -367,6 +414,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=20261202-10"></script>
+  <script src="app.js?v=20261213-1"></script>
 </body>
 </html>

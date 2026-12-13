@@ -274,7 +274,8 @@
     selected: null,
     pendingImport: null,
     editing: null,                       // 편집 중인 글 id (새 글이면 null)
-    gh: { token: '', login: '', status: 'idle', error: '' }
+    gh: { token: '', login: '', status: 'idle', error: '' },
+    study: { data: null, subject: 'economy', order: 'desc', open: null, loaded: false, error: '' }
   };
 
   const $ = (sel, root = document) => root.querySelector(sel);
@@ -752,6 +753,218 @@
     $('#evForm').dataset.date = ds;
   }
 
+  /* ------------------------------------------------------------ 공부 기록 */
+  /* 학습 내용은 study_data.json에 분리되어 있습니다. 새 일차는 그 파일의 lessons 배열에 추가합니다. */
+  const STUDY_URL = 'study_data.json';
+  const STUDY_KEY = 'gaedolking.study.v1';
+
+  const studySubjects = () => (state.study.data && state.study.data.subjects) || [];
+  const studySubject = (id) => studySubjects().find((s) => s.id === (id || state.study.subject)) || null;
+  const studyKey = (subjectId, day) => `${subjectId}-${day}`;
+
+  function loadStudyPrefs() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STUDY_KEY) || 'null');
+      if (!saved || typeof saved !== 'object') return;
+      if (saved.subject) state.study.subject = saved.subject;
+      if (saved.order === 'asc' || saved.order === 'desc') state.study.order = saved.order;
+    } catch (e) { /* 저장된 값이 깨졌으면 기본값으로 */ }
+  }
+
+  function saveStudyPrefs() {
+    try { localStorage.setItem(STUDY_KEY, JSON.stringify({ subject: state.study.subject, order: state.study.order })); }
+    catch (e) { /* 저장 실패는 무시 */ }
+  }
+
+  function curriculumDay(subject, day) {
+    for (const week of subject.curriculum || []) {
+      const hit = (week.days || []).find((d) => d.day === day);
+      if (hit) return { ...hit, week: week.week, weekTitle: week.title };
+    }
+    return null;
+  }
+
+  async function loadStudy() {
+    try {
+      const res = await fetch(STUDY_URL, { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      if (!data || !Array.isArray(data.subjects)) throw new Error('bad data');
+      state.study.data = data;
+      state.study.error = '';
+      if (!data.subjects.some((s) => s.id === state.study.subject) && data.subjects[0]) {
+        state.study.subject = data.subjects[0].id;
+      }
+    } catch (e) {
+      state.study.error = '공부 기록을 불러오지 못했습니다.';
+    }
+    state.study.loaded = true;
+    renderStudy();
+    updateNavActive();
+  }
+
+  function renderStudy() {
+    const panel = $('#studyPanel');
+    const empty = $('#studyEmpty');
+    if (!panel || !empty) return;
+    const subjects = studySubjects();
+    const counts = {};
+    subjects.forEach((s) => { counts[s.id] = (s.lessons || []).length; });
+
+    $$('#studyTabs [data-subject]').forEach((btn) => {
+      const on = btn.dataset.subject === state.study.subject;
+      btn.classList.toggle('is-active', on);
+      btn.setAttribute('aria-selected', String(on));
+      const num = btn.querySelector('[data-count]');
+      if (num) num.textContent = counts[btn.dataset.subject] ?? '—';
+    });
+    $$('.study-tools [data-order]').forEach((btn) => {
+      const on = btn.dataset.order === state.study.order;
+      btn.classList.toggle('is-active', on);
+      btn.setAttribute('aria-pressed', String(on));
+    });
+
+    if (state.study.error) {
+      empty.hidden = false;
+      panel.hidden = true;
+      empty.innerHTML = `<p>${esc(state.study.error)}</p><p class="hint">홈페이지와 같은 위치의 study_data.json을 읽지 못했습니다. 인터넷에 연결된 상태에서 다시 열어 주세요.</p><button class="btn btn-ghost btn-sm" type="button" id="studyRetry">다시 불러오기</button>`;
+      const retry = $('#studyRetry');
+      if (retry) retry.addEventListener('click', () => {
+        state.study.error = '';
+        empty.textContent = '공부 기록을 불러오는 중…';
+        loadStudy();
+      });
+      return;
+    }
+    if (!subjects.length) {
+      empty.hidden = false;
+      panel.hidden = true;
+      if (!state.study.loaded) empty.textContent = '공부 기록을 불러오는 중…';
+      return;
+    }
+    empty.hidden = true;
+    panel.hidden = false;
+
+    const s = studySubject();
+    if (!s) return;
+    const all = s.lessons || [];
+    const lessons = all.slice().sort(
+      (a, b) => (state.study.order === 'asc' ? a.day - b.day : b.day - a.day)
+    );
+    const done = all.length;
+    const total = s.total || done;
+
+    const summary = $('#studySummary');
+    if (summary) {
+      summary.textContent = subjects.map((x) => `${x.name} ${(x.lessons || []).length}일`).join(' · ') + ' — 매일 아침 한 꼭지씩';
+    }
+
+    $('#spName').textContent = `${s.emoji || ''} ${s.name}`.trim();
+    $('#spCount').textContent = `${done} / ${total}일차`;
+    const pct = total ? Math.round((done / total) * 100) : 0;
+    $('#spBar').style.width = Math.max(2, pct) + '%';
+    const track = $('#spTrack');
+    if (track) track.setAttribute('aria-valuenow', String(pct));
+    const nextDay = curriculumDay(s, done + 1);
+    $('#spNext').textContent = nextDay
+      ? `다음 ${done + 1}일차 · ${nextDay.title}`
+      : (done >= total ? `${total}일차까지 모두 마쳤습니다` : '다음 차시를 준비하고 있습니다');
+
+    if (state.study.open == null) {
+      state.study.open = lessons.length ? studyKey(s.id, lessons[0].day) : null;
+    } else if (state.study.open && !String(state.study.open).startsWith(s.id + '-')) {
+      state.study.open = lessons.length ? studyKey(s.id, lessons[0].day) : null;
+    }
+
+    const box = $('#studyList');
+    box.setAttribute('aria-labelledby', `studyTab-${s.id}`);
+    box.innerHTML = lessons.length ? lessons.map((l) => {
+      const key = studyKey(s.id, l.day);
+      const open = state.study.open === key;
+      return `<article class="study-item${open ? ' is-open' : ''}" data-study-item="${key}">
+        <button class="study-item-head" type="button" data-study-toggle="${key}" aria-expanded="${open}">
+          <span class="si-day"><b>${l.day}</b><small>일차</small></span>
+          <span class="si-main">
+            <span class="si-title">${esc(l.title)}</span>
+            <span class="si-sub">${esc(l.subtitle || l.summary || '')}</span>
+          </span>
+          <span class="si-side">
+            <time datetime="${esc(l.date)}" title="${esc(fmtDot(l.date))}">${esc(String(l.date || '').slice(5).replace('-', '.'))}</time>
+            <span class="si-chev" aria-hidden="true"></span>
+          </span>
+        </button>
+        <div class="study-body"${open ? '' : ' hidden'}>
+          <div class="reader-body study-reader">${renderStudyMarkdown(l.body || '')}</div>
+          ${(l.tags || []).length ? `<div class="tags study-tags">${(l.tags || []).map((t) => `<span class="tag">#${esc(t)}</span>`).join('')}</div>` : ''}
+        </div>
+      </article>`;
+    }).join('') : `<p class="hint">이 과목의 학습 기록이 아직 없습니다.</p>`;
+
+    const planBody = $('#studyPlanBody');
+    const doneDays = new Set(all.map((l) => l.day));
+    const remain = Math.max(0, total - done);
+    $('#studyPlanCount').textContent = remain ? `· ${remain}일 남음` : '· 모두 마침';
+    if (planBody) {
+      planBody.innerHTML = (s.curriculum || []).map((w) => `<div class="plan-week">
+        <p class="pw-title">${w.week}주차 · ${esc(w.title)}</p>
+        <ul>${(w.days || []).map((d) => {
+          const [main, ...rest] = String(d.title).split(' — ');
+          return `<li class="${doneDays.has(d.day) ? 'done' : ''}">
+            <span class="pw-day">${d.day}일</span>
+            <span class="pw-name">${esc(main)}${rest.length ? `<em>${esc(rest.join(' — '))}</em>` : ''}</span>
+          </li>`;
+        }).join('')}</ul>
+      </div>`).join('');
+    }
+  }
+
+  function selectStudySubject(id, opts = {}) {
+    if (!id) return;
+    state.study.subject = id;
+    state.study.open = null;
+    saveStudyPrefs();
+    renderStudy();
+    updateNavActive();
+    if (opts.scroll) {
+      const sec = $('#study');
+      if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  function setStudyOrder(order) {
+    state.study.order = order === 'asc' ? 'asc' : 'desc';
+    saveStudyPrefs();
+    renderStudy();
+  }
+
+  function toggleStudy(key) {
+    // 빈 문자열은 '모두 접힌 상태'입니다(null은 '아직 초기화 전').
+    state.study.open = state.study.open === key ? '' : key;
+    renderStudy();
+    const btn = document.querySelector(`[data-study-toggle="${key}"]`);
+    if (btn) btn.focus({ preventScroll: true });
+  }
+
+  function updateNavActive() {
+    const links = $$('.nav a');
+    if (!links.length) return;
+    const y = window.scrollY + 160;
+    const passed = (id) => {
+      const el = document.getElementById(id);
+      if (!el) return false;
+      return el.getBoundingClientRect().top + window.scrollY <= y;
+    };
+    let current = '';
+    ['schedule', 'study', 'blog'].forEach((id) => { if (passed(id)) current = id; });
+    links.forEach((a) => {
+      const subject = a.dataset.studyNav;
+      const on = subject
+        ? current === 'study' && subject === state.study.subject
+        : a.getAttribute('href') === '#' + current;
+      a.classList.toggle('is-active', on);
+    });
+  }
+
   /* ------------------------------------------------------------ 블로그 */
   function renderFilters() {
     const box = $('#catFilters');
@@ -844,8 +1057,8 @@
   }
 
   /* ------------------------------------------------------------ 마크다운 */
-  function renderMarkdown(text) {
-    const inline = (s) => s
+  function mdInline(s) {
+    return s
       .replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<figure class="post-img"><img src="$2" alt="$1" loading="lazy"><figcaption>$1</figcaption></figure>')
       .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (m, lbl, url) => {
         if (lbl.includes("바로가기") || lbl.includes("특가 페이지")) {
@@ -856,6 +1069,10 @@
       .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
       .replace(/(^|[^*])\*([^*]+)\*/g, '$1<em>$2</em>')
       .replace(/`([^`]+)`/g, '<code>$1</code>');
+  }
+
+  function renderMarkdown(text) {
+    const inline = mdInline;
 
     return text.split(/\n{2,}/).map((block) => {
       const b = block.trim();
@@ -880,6 +1097,64 @@
       }
       return inline(`<p>${esc(b).replace(/\n/g, '<br>')}</p>`);
     }).join('');
+  }
+
+  /* 학습 카드는 제목·목록·인용이 빈 줄 없이 붙어 있어서, 줄 단위로 블록을 나누는 파서를 따로 씁니다. */
+  function renderStudyMarkdown(text) {
+    const lines = String(text || '').replace(/\r\n/g, '\n').split('\n');
+    const out = [];
+    const isList = (l) => /^\s*[-*]\s+\S/.test(l);
+    const isQuote = (l) => /^\s*>/.test(l);
+    const isHead = (l) => /^\s*#{1,6}\s+\S/.test(l);
+    const isRule = (l) => /^\s*---+\s*$/.test(l);
+    let i = 0;
+    while (i < lines.length) {
+      const line = lines[i];
+      if (!line.trim()) { i++; continue; }
+      if (isRule(line)) { out.push('<hr>'); i++; continue; }
+      if (line.trim().startsWith('```')) {
+        const body = [];
+        i++;
+        while (i < lines.length && !lines[i].trim().startsWith('```')) { body.push(lines[i]); i++; }
+        i++;
+        out.push(`<pre><code>${esc(body.join('\n'))}</code></pre>`);
+        continue;
+      }
+      if (isHead(line)) {
+        const m = line.match(/^\s*(#{1,6})\s+(.*)$/);
+        const tag = m[1].length <= 2 ? 'h3' : 'h4';
+        out.push(`<${tag}>${mdInline(esc(m[2].trim()))}</${tag}>`);
+        i++;
+        continue;
+      }
+      if (isQuote(line)) {
+        const buf = [];
+        while (i < lines.length && isQuote(lines[i])) { buf.push(lines[i].replace(/^\s*>\s?/, '')); i++; }
+        out.push(`<blockquote>${mdInline(esc(buf.join('\n'))).replace(/\n/g, '<br>')}</blockquote>`);
+        continue;
+      }
+      if (isList(line)) {
+        const items = [];
+        while (i < lines.length) {
+          if (isList(lines[i])) {
+            items.push(lines[i].replace(/^\s*[-*]\s+/, ''));
+            i++;
+          } else if (items.length && /^\s{2,}\S/.test(lines[i])) {
+            items[items.length - 1] += '\n' + lines[i].trim();
+            i++;
+          } else break;
+        }
+        out.push(`<ul>${items.map((t) => `<li>${mdInline(esc(t)).replace(/\n/g, '<br>')}</li>`).join('')}</ul>`);
+        continue;
+      }
+      const buf = [];
+      while (i < lines.length && lines[i].trim() && !isHead(lines[i]) && !isQuote(lines[i]) && !isList(lines[i]) && !isRule(lines[i])) {
+        buf.push(lines[i].trim());
+        i++;
+      }
+      out.push(`<p>${mdInline(esc(buf.join('\n'))).replace(/\n/g, '<br>')}</p>`);
+    }
+    return out.join('');
   }
 
   /* ------------------------------------------------------------ 리더 */
@@ -1132,6 +1407,34 @@
     document.addEventListener('click', (e) => {
       if (!e.target.closest('.data-menu') && !$('#dataPop').hidden) closePopover();
     });
+
+    // 공부 기록 탭
+    $$('#studyTabs [data-subject]').forEach((btn) => {
+      btn.addEventListener('click', () => selectStudySubject(btn.dataset.subject));
+    });
+    $$('.study-tools [data-order]').forEach((btn) => {
+      btn.addEventListener('click', () => setStudyOrder(btn.dataset.order));
+    });
+    const studyList = $('#studyList');
+    if (studyList) {
+      studyList.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-study-toggle]');
+        if (!btn) return;
+        toggleStudy(btn.dataset.studyToggle);
+      });
+    }
+    $$('.nav a[data-study-nav]').forEach((a) => {
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        selectStudySubject(a.dataset.studyNav, { scroll: true });
+      });
+    });
+    let navTick = false;
+    window.addEventListener('scroll', () => {
+      if (navTick) return;
+      navTick = true;
+      requestAnimationFrame(() => { navTick = false; updateNavActive(); });
+    }, { passive: true });
 
     // 캘린더 보기 전환
     $$('.seg-btn').forEach((btn) => btn.addEventListener('click', () => {
@@ -1914,6 +2217,7 @@
   function renderAll() {
     renderHero();
     renderCalendar();
+    renderStudy();
     renderFilters();
     renderPosts();
     renderUpcoming();
@@ -1924,6 +2228,7 @@
   /* ------------------------------------------------------------ 시작 */
   async function init() {
     load();
+    loadStudyPrefs();
     applyTheme(state.settings.theme);
 
     const now = new Date();
@@ -1934,6 +2239,8 @@
     renderDataPop();
     renderAll();
     renderGhPanel();
+    loadStudy();
+    updateNavActive();
     // 저장해 둔 GitHub 토큰이 있으면 조용히 확인합니다.
     const savedToken = ghToken();
     if (savedToken) ghVerify(savedToken, { quiet: true }).catch(() => {});
