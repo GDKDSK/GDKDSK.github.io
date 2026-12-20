@@ -42,7 +42,7 @@
   };
   /* ==== SCHEDULE_PAYLOAD_END ==== */
 
-  const SEED_VERSION = '2026-12-20-p1652';   // 네이버 블로그 전체 글 동기화 시점
+  const SEED_VERSION = '2026-12-20-p1653';   // 네이버 블로그 전체 글 동기화 시점
   const SEED = {
     /* ==== POSTS_START (사이트 편집기: 이 표식 사이의 글 목록만 다시 씁니다) ==== */
     posts: [
